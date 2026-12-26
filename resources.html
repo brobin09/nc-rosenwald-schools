@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resources &amp; Bibliography — North Carolina Rosenwald Schools (1915–1932)</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .res-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin: 14px 0 6px;
+    }
+    .res-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .res-card.state { border-left-color: var(--public-funds); }
+    .res-card.pres { border-left-color: var(--extant); }
+    .res-card.arch { border-left-color: var(--rosenwald); }
+    .res-card h3 {
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
+    .res-card p {
+      margin: 0;
+      font-size: 13.3px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+    .res-link {
+      font-size: 12.8px;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .res-link:hover { text-decoration: underline; }
+
+    .bib-group { margin-bottom: 22px; }
+    .bib-group h3 {
+      font-size: 19px;
+      border-bottom: 1px solid var(--rule-strong);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+    .bib-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .bib-list li {
+      padding-left: 26px;
+      text-indent: -26px;
+      margin-bottom: 11px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+    .bib-note {
+      display: block;
+      text-indent: 0;
+      font-size: 12.6px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="method-ribbon">
+    <span><strong>Curated Directory &amp; Bibliography:</strong> Verified North Carolina state archives, preservation organizations, surviving school sites, and foundational scholarship on Rosenwald schools and Black education.</span>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-kicker">North Carolina Digital History Archive · 1915–1932</span>
+        <span class="brand-title">North Carolina Rosenwald Schools</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="map.html">Statewide Map</a>
+        <a href="neighborhoods.html">Black Neighborhoods</a>
+        <a href="architecture.html">3D School Models</a>
+        <a href="schools.html">All 818 School Files</a>
+        <a href="funding.html">Funding &amp; Counties</a>
+        <a href="resources.html" class="active">Resources &amp; Bib.</a>
+        <a href="audit.html">Source Audit</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="margin-bottom:24px;">
+      <div class="hero-kicker">North Carolina Archives, Preservation Partners &amp; Scholarship</div>
+      <h1>Reputable Websites &amp; Bibliography</h1>
+      <p class="hero-lead">
+        This project builds on decades of field survey work, archival stewardship, and historical scholarship across North Carolina and the American South. Use the verified institutional links and bibliography below to inspect original documents, verify local histories, and support surviving Rosenwald school preservation.
+      </p>
+    </section>
+
+    <!-- 1. Official North Carolina State Agencies & Archives -->
+    <section class="panel">
+      <h2>1. Official North Carolina State Agencies &amp; Archives</h2>
+      <p style="margin-top:0; color:var(--ink-muted); font-size:14px;">Public North Carolina agencies maintaining the official survey files, GIS layers, highway historical markers, and state archival collections.</p>
+      <div class="res-grid">
+        <article class="res-card state">
+          <div>
+            <h3>NC State Historic Preservation Office (NC HPO)</h3>
+            <p>Maintains North Carolina’s official Rosenwald Schools survey files, National Register nominations, HPOWEB GIS portal, and the Rosenwald Schools Community Project inventory.</p>
+          </div>
+          <a class="res-link" href="https://www.hpo.nc.gov/" target="_blank" rel="noopener">Visit hpo.nc.gov ↗</a>
+        </article>
+
+        <article class="res-card state">
+          <div>
+            <h3>NC HPO — Rosenwald Schools in North Carolina (ArcGIS Web Map)</h3>
+            <p>The official state GIS inventory mapping both extant and demolished Rosenwald schools across North Carolina—the primary spatial source for our exact site coordinates.</p>
+          </div>
+          <a class="res-link" href="https://www.arcgis.com/home/item.html?id=ffb3281d3d7544b082146073f683fbd5" target="_blank" rel="noopener">Open NC HPO Web Map ↗</a>
+        </article>
+
+        <article class="res-card state">
+          <div>
+            <h3>NC African American Heritage Commission (NCAAHC)</h3>
+            <p>A division of NC DNCR dedicated to preserving, promoting, and celebrating North Carolina’s African American history, culture, and communities across all 100 counties.</p>
+          </div>
+          <a class="res-link" href="https://aahc.nc.gov/" target="_blank" rel="noopener">Visit aahc.nc.gov ↗</a>
+        </article>
+
+        <article class="res-card state">
+          <div>
+            <h3>NC Green Book Project (NCAAHC)</h3>
+            <p>Documents and maps hundreds of North Carolina businesses, tourist homes, hotels, and civic landmarks listed in <em>The Negro Motorist Green Book</em> (1936–1966).</p>
+          </div>
+          <a class="res-link" href="https://aahc.nc.gov/green-book-project" target="_blank" rel="noopener">Explore Green Book Project ↗</a>
+        </article>
+
+        <article class="res-card state">
+          <div>
+            <h3>NC DNCR: Rosenwald Schools &amp; George E. Davis</h3>
+            <p>State historical essay profiling Dr. George E. Davis of Johnson C. Smith University—North Carolina’s Rosenwald Building Agent who helped lead the state to #1 in the South.</p>
+          </div>
+          <a class="res-link" href="https://www.dncr.nc.gov/blog/2016/03/24/rosenwald-schools-and-george-davis-johnson-c-smith-university" target="_blank" rel="noopener">Read NC DNCR Profile ↗</a>
+        </article>
+
+        <article class="res-card state">
+          <div>
+            <h3>North Carolina Digital Collections &amp; NCpedia</h3>
+            <p>State Archives &amp; State Library of North Carolina portals hosting Department of Public Instruction school rosters, historical photographs, and peer-reviewed NC history encyclopedias.</p>
+          </div>
+          <div style="display:flex; gap:14px; flex-wrap:wrap;">
+            <a class="res-link" href="https://digital.ncdcr.gov/" target="_blank" rel="noopener">NC Digital Collections ↗</a>
+            <a class="res-link" href="https://www.ncpedia.org/" target="_blank" rel="noopener">NCpedia ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. Digitized Primary Archives & Research Portals -->
+    <section class="panel">
+      <h2>2. Primary-Source Digital Archives &amp; Historical Mapping</h2>
+      <p style="margin-top:0; color:var(--ink-muted); font-size:14px;">Essential digitized archives for looking up original school cards, local Black newspapers, city directories, yearbooks, and 1930s redlining maps.</p>
+      <div class="res-grid">
+        <article class="res-card arch">
+          <div>
+            <h3>Fisk University — Julius Rosenwald Fund Collection</h3>
+            <p>John Hope and Aurelia E. Franklin Library’s digitized archive of Rosenwald Fund school cards, 1920s–1930s photographs, and transportation applications across 15 Southern states.</p>
+          </div>
+          <a class="res-link" href="https://rosenwald.fisk.edu/" target="_blank" rel="noopener">Search Fisk Rosenwald Archive ↗</a>
+        </article>
+
+        <article class="res-card arch">
+          <div>
+            <h3>DigitalNC — North Carolina Digital Heritage Center</h3>
+            <p>Based at UNC-Chapel Hill, DigitalNC digitizes county newspapers (including historic Black papers), high school yearbooks, city directories, and local museum collections statewide.</p>
+          </div>
+          <a class="res-link" href="https://www.digitalnc.org/" target="_blank" rel="noopener">Explore DigitalNC ↗</a>
+        </article>
+
+        <article class="res-card arch">
+          <div>
+            <h3>Documenting the American South (DocSouth, UNC)</h3>
+            <p>Premier digital publishing initiative at UNC-Chapel Hill featuring first-person narratives, North Carolina Black church minutes, educator autobiographies, and institutional histories.</p>
+          </div>
+          <a class="res-link" href="https://docsouth.unc.edu/" target="_blank" rel="noopener">Visit DocSouth ↗</a>
+        </article>
+
+        <article class="res-card arch">
+          <div>
+            <h3>Mapping Inequality: Redlining in New Deal America</h3>
+            <p>University of Richmond Digital Scholarship Lab’s interactive archive of 1930s HOLC redlining maps and original appraiser area descriptions for Asheville, Charlotte, Durham, Greensboro, and Winston-Salem.</p>
+          </div>
+          <a class="res-link" href="https://dsl.richmond.edu/panorama/redlining/" target="_blank" rel="noopener">Explore HOLC Area Descriptions ↗</a>
+        </article>
+
+        <article class="res-card arch">
+          <div>
+            <h3>Durham County Library — NCC Digital Archive</h3>
+            <p>North Carolina Collection’s digitized photographs, oral histories, and local school records for Durham’s rural and urban Black communities (Hickstown, Lyon Park, Pearsontown, Little River, Hayti).</p>
+          </div>
+          <a class="res-link" href="https://nccdigital.durhamcountylibrary.org/" target="_blank" rel="noopener">Browse NCC Digital ↗</a>
+        </article>
+
+        <article class="res-card arch">
+          <div>
+            <h3>History South (Dr. Thomas W. Hanchett)</h3>
+            <p>Public history essays and architectural research on North Carolina’s Rosenwald schools, Charlotte’s historic Black neighborhoods, and Jim Crow urban geography by historian Tom Hanchett.</p>
+          </div>
+          <a class="res-link" href="https://www.historysouth.org/" target="_blank" rel="noopener">Visit History South ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. Preservation Partners & Surviving NC Rosenwald Schools -->
+    <section class="panel">
+      <h2>3. Preservation Organizations &amp; Surviving NC Rosenwald Schools</h2>
+      <p style="margin-top:0; color:var(--ink-muted); font-size:14px;">Organizations working to save North Carolina’s 151 documented standing Rosenwald buildings and community museums you can visit or support.</p>
+      <div class="res-grid">
+        <article class="res-card pres">
+          <div>
+            <h3>Preservation North Carolina</h3>
+            <p>North Carolina’s statewide private historic preservation nonprofit—actively involved in saving endangered African American landmarks and rural Rosenwald buildings across the state.</p>
+          </div>
+          <a class="res-link" href="https://www.presnc.org/" target="_blank" rel="noopener">Visit presnc.org ↗</a>
+        </article>
+
+        <article class="res-card pres">
+          <div>
+            <h3>National Trust for Historic Preservation</h3>
+            <p>Spearheaded the national Rosenwald Schools Initiative (naming Rosenwald schools to America’s 11 Most Endangered Historic Places in 2002) and the African American Cultural Heritage Action Fund.</p>
+          </div>
+          <a class="res-link" href="https://savingplaces.org/" target="_blank" rel="noopener">Visit savingplaces.org ↗</a>
+        </article>
+
+        <article class="res-card pres">
+          <div>
+            <h3>Julius Rosenwald &amp; Rosenwald Schools National Historical Park Campaign</h3>
+            <p>National effort to establish a multi-site National Historical Park honoring Julius Rosenwald, Booker T. Washington, and surviving Rosenwald schools across the South.</p>
+          </div>
+          <a class="res-link" href="https://www.rosenwaldpark.org/" target="_blank" rel="noopener">Visit rosenwaldpark.org ↗</a>
+        </article>
+
+        <article class="res-card pres">
+          <div>
+            <h3>Historic Russell School (Durham County, NC)</h3>
+            <p>Standing 1927 two-teacher Rosenwald school (National Register, 2009) in Durham’s Lebanon Township—preserved and interpreted by Historic Preservation Society of Durham &amp; alumni stewards.</p>
+          </div>
+          <a class="res-link" href="https://www.historicrussellschool.org/" target="_blank" rel="noopener">Visit historicrussellschool.org ↗</a>
+        </article>
+
+        <article class="res-card pres">
+          <div>
+            <h3>Mars Hill Anderson Rosenwald School (Madison County, NC)</h3>
+            <p>Standing 1928–29 two-teacher Appalachian Rosenwald school (National Register) restored by community stewards and Friends of the Mars Hill Anderson Rosenwald School.</p>
+          </div>
+          <a class="res-link" href="https://andersonrosenwaldschool.com/" target="_blank" rel="noopener">Visit andersonrosenwaldschool.com ↗</a>
+        </article>
+
+        <article class="res-card pres">
+          <div>
+            <h3>Companion Archive: Black Durham (1919–1965)</h3>
+            <p>Our companion primary-source atlas reconstructing Durham’s historic Black neighborhoods (Hayti, Parrish Street, Hickstown, Lyon Park, Walltown) from city directories, Sanborn maps, and the <em>Carolina Times</em>.</p>
+          </div>
+          <a class="res-link" href="https://brobin09.github.io/black-durham/" target="_blank" rel="noopener">Open Black Durham ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. Selected Bibliography -->
+    <section class="panel" id="bibliography">
+      <h2>4. Selected Bibliography (Chicago Style)</h2>
+      <p style="margin-top:0; color:var(--ink-muted); font-size:14px;">Key peer-reviewed articles, books, and primary archival sources on North Carolina’s Rosenwald schools, Black community self-taxation, school architecture, and Jim Crow education.</p>
+
+      <div class="bib-group">
+        <h3>North Carolina Rosenwald Schools &amp; Architecture</h3>
+        <ul class="bib-list">
+          <li>
+            Hanchett, Thomas W. “The Rosenwald Schools and Black Education in North Carolina.” <em>North Carolina Historical Review</em> 65, no. 4 (October 1988): 387–444.
+            <span class="bib-note">The foundational study of North Carolina’s 800+ Rosenwald schools, documenting how state agents, George E. Davis, and Black rural communities made NC #1 in the South.</span>
+          </li>
+          <li>
+            Hoffschwelle, Mary S. <em>The Rosenwald Schools of the American South</em>. Gainesville: University Press of Florida, 2006.
+            <span class="bib-note">Comprehensive historical and architectural analysis of the Rosenwald building program, standardized floor plans, and community fundraising across 15 Southern states.</span>
+          </li>
+          <li>
+            Weiss, Ellen. <em>Robert R. Taylor and Tuskegee: An African American Architect Designs for Booker T. Washington</em>. Montgomery, AL: NewSouth Books, 2012.
+            <span class="bib-note">Biography and architectural study of Robert R. Taylor, the first African American MIT architecture graduate and designer of the early Tuskegee/Rosenwald school prototypes.</span>
+          </li>
+          <li>
+            Deutsch, Stephanie. <em>You Need a Schoolhouse: Booker T. Washington, Julius Rosenwald, and the Building of Schools for the Segregated South</em>. Evanston, IL: Northwestern University Press, 2011.
+            <span class="bib-note">Accessible narrative history of the partnership between Washington, Rosenwald, and rural Southern Black communities.</span>
+          </li>
+          <li>
+            Feiler, Andrew. <em>A Better Life for Their Children: Julius Rosenwald, Booker T. Washington, and the 4,978 Schools That Changed America</em>. Athens: University of Georgia Press, 2021.
+            <span class="bib-note">Photographic and oral-history documentation of surviving Rosenwald schools across the South, including North Carolina landmarks and alumni voices.</span>
+          </li>
+          <li>
+            Ascoli, Peter M. <em>Julius Rosenwald: The Man Who Built Sears, Roebuck and Advanced the Cause of Black Education in the American South</em>. Bloomington: Indiana University Press, 2006.
+          </li>
+        </ul>
+      </div>
+
+      <div class="bib-group">
+        <h3>Black Education, Community Self-Determination &amp; North Carolina Context</h3>
+        <ul class="bib-list">
+          <li>
+            Anderson, James D. <em>The Education of Blacks in the South, 1860–1935</em>. Chapel Hill: University of North Carolina Press, 1988.
+            <span class="bib-note">Landmark history establishing the concept of “double taxation”—how Southern African Americans funded public schools through taxes and then taxed themselves a second time to build Rosenwald schools.</span>
+          </li>
+          <li>
+            Walker, Vanessa Siddle. <em>Their Highest Potential: An African American School Community in the Segregated South</em>. Chapel Hill: University of North Carolina Press, 1996.
+            <span class="bib-note">Deep case study of Caswell County Training School in North Carolina, illustrating how Black principals, teachers, parents, and churches nurtured institutional excellence under Jim Crow.</span>
+          </li>
+          <li>
+            Cecelski, David S. <em>Along Freedom Road: Hyde County, North Carolina, and the Fate of Black Schools in the South</em>. Chapel Hill: University of North Carolina Press, 1994.
+            <span class="bib-note">Chronicles the 1968–1969 Hyde County school boycott (Marker B-76 on our map), when rural Black families fought to prevent desegregation from erasing their community-built schools.</span>
+          </li>
+          <li>
+            Fairclough, Adam. <em>A Class of Their Own: Black Teachers in the Segregated South</em>. Cambridge, MA: Belknap Press of Harvard University Press, 2007.
+            <span class="bib-note">Examines the Black teachers, Jeanes supervisors, and normal-school/HBCU networks who organized rural school communities across North Carolina and the South.</span>
+          </li>
+          <li>
+            Gilmore, Glenda Elizabeth. <em>Gender and Jim Crow: Women and the Politics of White Supremacy in North Carolina, 1896–1920</em>. Chapel Hill: University of North Carolina Press, 1996.
+            <span class="bib-note">Explores how Black North Carolina women—educators, clubwomen, and church leaders—sustained civic infrastructure and education after disenfranchisement.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="bib-group" style="margin-bottom:0;">
+        <h3>Primary Archival &amp; Architectural Sources</h3>
+        <ul class="bib-list">
+          <li>
+            Julius Rosenwald Fund Archives, 1917–1948. John Hope and Aurelia E. Franklin Library, Special Collections and Archives, Fisk University, Nashville, TN. Digitized at <a href="https://rosenwald.fisk.edu/" target="_blank" rel="noopener">rosenwald.fisk.edu</a>.
+          </li>
+          <li>
+            Dresslar, Fletcher B., and Samuel L. Smith. <em>Community School Plans</em>. Bulletin No. 3. Nashville, TN: Julius Rosenwald Fund, 1924.
+            <span class="bib-note">Official Rosenwald architectural blueprint manual prescribing window-to-floor ratios, East–West orientation, cloakrooms, industrial rooms, and folding community-hall partitions.</span>
+          </li>
+          <li>
+            Smith, Samuel L. <em>Builders of Goodwill: The Story of the State Agents of Negro Education in the South, 1910 to 1950</em>. Nashville: Tennessee Book Company, 1950.
+          </li>
+          <li>
+            North Carolina State Historic Preservation Office. <em>Rosenwald Schools in North Carolina (Multiple Property Documentation Form &amp; Survey Files)</em> and <em>NCHPO African American GIS / Statewide Historic Resources Survey</em>. Raleigh: NC Department of Natural and Cultural Resources.
+          </li>
+          <li>
+            North Carolina Office of Archives and History. <em>North Carolina Highway Historical Marker Program GIS &amp; Research Files</em>. Raleigh: NC Department of Natural and Cultural Resources.
+          </li>
+          <li>
+            Green, Victor H., ed. <em>The Negro Motorist Green Book</em> (1936–1966). Mapped for North Carolina by the NC African American Heritage Commission and NC HPO.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="callout note">
+      <strong>How to Research a Forgotten Local Black Community Using These Sources:</strong>
+      Start by locating a school or A.M.E. church in our <a href="neighborhoods.html#community-finder">Community Finder</a> to note its exact <strong>county, township, road name, and budget year</strong>. Next, open the original card scan at <a href="https://rosenwald.fisk.edu/" target="_blank" rel="noopener">Fisk University</a>, search that township and community name in <a href="https://www.digitalnc.org/" target="_blank" rel="noopener">DigitalNC</a>’s county newspapers and yearbooks, and cross-check the same township in the 1920, 1930, and 1940 Federal Census enumeration districts and county deed books (looking for school-trustee or church-trustee land transfers).
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>North Carolina Rosenwald Schools (1915–1932)</strong>
+        <p>Built following Source-Centered Distant Reading principles. All external links verified live against institutional archives.</p>
+      </div>
+      <div>
+        <p><a href="index.html">Overview</a> · <a href="map.html">Map</a> · <a href="neighborhoods.html">Neighborhoods</a> · <a href="architecture.html">3D Models</a> · <a href="audit.html">Source Audit</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

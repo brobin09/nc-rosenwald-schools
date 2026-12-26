@@ -11,6 +11,7 @@ A public, source-centered digital history archive and interactive atlas of all *
 - **Interactive 3D Rosenwald School Models (`architecture.html`):** Three.js 3D reconstructions of NC's 1-teacher (130), 2-teacher (284), 4-teacher (117), and 6+ teacher brick training/high school (99) plans—with roof-lift floor plan cutaway, folding community-hall partition, sun-angle daylight study, and matching 1920s Fisk archival photos.
 - **All 818 School Files (`schools.html`):** Searchable, filterable archival register with digitized Fisk school card scans, 703 matched 1920s–1930s photographs, NC HPO survey/NR PDF links, and Durham County Library NCC Digital cross-links.
 - **Funding & 93-County Ledger (`funding.html`):** Year-by-year building wave (1915–1932), rural school-size burden chart, and sortable 93-county ledger.
+- **Resources & Bibliography (`resources.html`):** Curated directory of 18 verified North Carolina state archives, preservation organizations, and surviving Rosenwald school sites plus a Chicago-style scholarly bibliography.
 - **Source Audit & Open Data (`audit.html`):** Full Source-Centered Distant Reading methodology, geocoding audit, unmatched NC HPO log, and direct CSV/JSON/GeoJSON downloads.
 
 ## Primary Sources

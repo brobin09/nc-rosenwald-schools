@@ -3,12 +3,122 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Source Audit &amp; Open Data — North Carolina Rosenwald Schools (1915–1932)</title>
+  <title>Source Audit &amp; Human Check — North Carolina Rosenwald Schools (1915–1932)</title>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .progress-bar-box {
+      background: var(--paper-alt);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin: 14px 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 18px;
+    }
+    .prog-track {
+      width: 240px;
+      height: 12px;
+      background: #dfd8c8;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--rule-strong);
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--extant);
+      transition: width 0.2s ease;
+    }
+
+    details.check-part {
+      background: var(--card);
+      border: 1px solid var(--rule-strong);
+      border-left: 5px solid var(--rosenwald);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 86px;
+    }
+    details.check-part.checked {
+      border-left-color: var(--extant);
+      background: #fbfdfb;
+    }
+    details.check-part summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      user-select: none;
+    }
+    details.check-part summary::-webkit-details-marker { display: none; }
+    .part-head-left { display: flex; flex-direction: column; gap: 2px; }
+    .part-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+    .part-title { font-family: var(--serif); font-size: 19px; font-weight: 700; color: var(--ink); }
+    .part-sub { font-size: 13px; color: var(--ink-muted); }
+    .part-body {
+      border-top: 1px solid var(--rule);
+      padding: 16px 18px 20px;
+    }
+
+    .reviewer-box {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-top: 14px;
+    }
+    .reviewer-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .reviewer-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .reviewer-check input { width: 17px; height: 17px; accent-color: var(--extant); }
+    .reviewer-notes {
+      width: 100%;
+      min-height: 66px;
+      padding: 8px 10px;
+      font-family: var(--sans);
+      font-size: 13px;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+      resize: vertical;
+    }
+    .scroll-table {
+      max-height: 310px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+  </style>
 </head>
 <body>
   <div class="method-ribbon">
-    <span><strong>Source-Centered Distant Reading:</strong> Every coordinate, dollar figure, photograph, and surviving-status label traces to a named public archival record.</span>
+    <span><strong>Source-Centered Distant Reading:</strong> Machine-harvested primary data + AI-drafted context broken into <strong>8 bite-sized parts</strong> for human historical verification.</span>
   </div>
 
   <header class="site-header">
@@ -32,96 +142,265 @@
 
   <main class="container">
     <section class="hero" style="margin-bottom:24px;">
-      <div class="hero-kicker">Methodology, Precision &amp; Open Data</div>
-      <h1>Source Audit &amp; Known Limitations</h1>
+      <div class="hero-kicker">Methodology, Transparency &amp; Step-by-Step Human Review</div>
+      <h1>Source Audit &amp; 8-Part Human Check</h1>
       <p class="hero-lead">
-        This project was assembled directly from public primary-source APIs and state historic preservation GIS data. No coordinates, dollar amounts, or surviving-status claims were invented. Below is a full accounting of what was harvested, how records were linked, and where human archival verification is still needed.
+        This archive was compiled directly from public APIs (Fisk University &amp; NC DNCR/HPO GIS), paired with automated cross-matching, spatial clustering, schematic 3D reconstructions, and AI-drafted contextual essays. Below, every piece that requires human eyes is broken into <strong>8 manageable parts</strong> (10–20 minutes each) with direct links to original scans, saved checkmarks, and exportable reviewer notes.
       </p>
       <div class="hero-actions">
-        <a href="nc_rosenwald_schools.csv" class="btn btn-primary" download>Download Complete CSV (818 rows)</a>
-        <a href="data/nc_rosenwald_schools.json" class="btn" download>Download Full JSON Dataset</a>
-        <a href="data/nc_counties_summary.geojson" class="btn" download>Download NC Counties GeoJSON</a>
+        <a href="#human-check" class="btn btn-primary">Jump to 8-Part Human Check ↓</a>
+        <a href="nc_rosenwald_schools.csv" class="btn" download>Download CSV (818 rows)</a>
+        <a href="data/nc_rosenwald_schools.json" class="btn" download>Download Full JSON</a>
+        <a href="data/human_check_audit.json" class="btn" download>Download Audit JSON</a>
       </div>
     </section>
 
+    <!-- INTERACTIVE 8-PART HUMAN CHECK WORKBENCH -->
+    <section class="panel" id="human-check" style="scroll-margin-top:84px;">
+      <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:10px;">
+        <div>
+          <h2 style="margin-bottom:4px;">8-Part Human Verification Checklist</h2>
+          <p style="margin:0; font-size:13.8px; color:var(--ink-muted);">Work through one part at a time. Checkmarks and notes save automatically in your browser so you can pause and return, or export a Markdown report of your findings.</p>
+        </div>
+      </div>
+
+      <div class="progress-bar-box">
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <div>
+            <strong id="progText" style="font-size:15px;">0 of 8 parts verified</strong>
+            <div style="font-size:12px; color:var(--ink-muted);">Saved locally in this browser</div>
+          </div>
+          <div class="prog-track" aria-label="Human check progress"><div class="prog-fill" id="progFill"></div></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="exportNotesBtn" type="button">Export Review Notes (.md)</button>
+          <button class="btn btn-sm" id="resetChecksBtn" type="button">Clear Checkmarks</button>
+        </div>
+      </div>
+
+      <!-- PART 1 -->
+      <details class="check-part" id="part-1" data-part="part-1" open>
+        <summary>
+          <div class="part-head-left">
+            <span class="part-kicker">Part 1 of 8 · Cross-Matching · ~15 min</span>
+            <span class="part-title">Verify 10 Renaming Aliases &amp; 43 Fuzzy Fisk ↔ NC HPO Matches</span>
+            <span class="part-sub">Confirm no two distinct schools (or a school and an industrial shop) in the same county were mistakenly merged.</span>
+          </div>
+          <span class="tag tag-provisional part-status">Needs Human Check</span>
+        </summary>
+        <div class="part-body">
+          <div class="callout warn" style="margin-top:0;">
+            <strong>Priority spot-checks:</strong> Look closely at <code>Chowan: White Oak School ↔ Shop at White Oak School</code> and <code>Robeson: Maxton School ↔ Shop at Maxton School</code> to verify whether those Fisk cards are the main school or the shop, and verify all 10 historical renaming aliases (e.g., <em>Salisbury → J.C. Price</em>, <em>Wake Forest → W.E.B. DuBois</em>, <em>Sanford → W.B. Wicker</em>, <em>Canal → Corpening/Canal</em>).
+          </div>
+          <h4 style="margin:12px 0 4px;">A. Explicit Historical Renaming Aliases (<span id="aliasCnt">10</span>)</h4>
+          <div class="data-table-wrap scroll-table">
+            <table class="data-table">
+              <thead><tr><th>County</th><th>Fisk Card Name</th><th>NC HPO Site Name</th><th>Status</th><th>Verify</th></tr></thead>
+              <tbody id="aliasBody"></tbody>
+            </table>
+          </div>
+          <h4 style="margin:16px 0 4px;">B. Automated Fuzzy Name Matches (<span id="fuzzyCnt">43</span>)</h4>
+          <div class="data-table-wrap scroll-table">
+            <table class="data-table">
+              <thead><tr><th>County</th><th>Fisk Card Name</th><th>NC HPO Site Name</th><th>Score</th><th>Verify</th></tr></thead>
+              <tbody id="fuzzyBody"></tbody>
+            </table>
+          </div>
+          <div class="reviewer-box" data-box="part-1"></div>
+        </div>
+      </details>
+
+      <!-- PART 2 -->
+      <details class="check-part" id="part-2" data-part="part-2">
+        <summary>
+          <div class="part-head-left">
+            <span class="part-kicker">Part 2 of 8 · Missing Links · ~20 min</span>
+            <span class="part-title">Inspect 68 Unmatched NC HPO GIS Sites (25 Still Standing)</span>
+            <span class="part-sub">Standing landmarks like Atkins High (Forsyth), Ware Creek (Beaufort), Lincoln Park (Moore), and Weaverville (Buncombe) that did not auto-match a Fisk title.</span>
+          </div>
+          <span class="tag tag-provisional part-status">Needs Human Check</span>
+        </summary>
+        <div class="part-body">
+          <p style="margin-top:0; font-size:13.5px; color:var(--ink-muted);">
+            Rather than force-merging uncertain matches, all <strong>68</strong> unmatched NC HPO sites are logged here—sorted with the <strong>25 standing/extant buildings first</strong>. Check whether any match an unlinked Fisk card in the same county (using budget year and teacher size) so they can be added to our verified alias list.
+          </p>
+          <div class="data-table-wrap scroll-table">
+            <table class="data-table">
+              <thead><tr><th>County</th><th>NC HPO Site Name</th><th>Site ID</th><th>Status</th><th>Budget / Type</th><th>Location</th></tr></thead>
+              <tbody id="unmatchedBody"></tbody>
+            </table>
+          </div>
+          <div class="reviewer-box" data-box="part-2"></div>
+        </div>
+      </details>
+
+      <!-- PART 3 -->
+      <details class="check-part" id="part-3" data-part="part-3">
+        <summary>
+          <div class="part-head-left">
+            <span class="part-kicker">Part 3 of 8 · Financials &amp; Card Scans · ~15 min</span>
+            <span class="part-title">Spot-Check 8 Funding-Sum Mismatches, 17 High-Share Cards (≥50%) &amp; 40 Blank Fields</span>
+            <span class="part-sub">Compare Fisk’s Omeka API dollar metadata against the actual scanned index cards (handwritten red-ink additions vs. typed totals).</span>
+          </div>
+          <span class="tag tag-provisional part-status">Needs Human Check</span>
+        </summary>
+        <div class="part-body">
+          <p style="margin-top:0; font-size:13.5px; color:var(--ink-muted);">
+            In <strong>8 Fisk cards</strong>, the sum of Black + White + Public + Rosenwald contributions differs from Fisk’s typed <code>Total Cost</code> by $50 or more. In <strong>17 cards</strong> (cost ≥ $1,500), Black community cash accounts for 50%–72% of the building. Open each original Fisk scan below to confirm metadata accuracy!
+          </p>
+          <h4 style="margin:10px 0 4px;">A. Cards Where Four Funding Parts ≠ Total Cost (<span id="mismatchCnt">8</span>)</h4>
+          <div class="data-table-wrap scroll-table">
+            <table class="data-table">
+              <thead><tr><th>County &amp; School</th><th class="num">Sum of 4 Parts</th><th class="num">Fisk Total Cost</th><th class="num">Difference</th><th>Inspect Scan</th></tr></thead>
+              <tbody id="mismatchBody"></tbody>
+            </table>
+          </div>
+          <h4 style="margin:14px 0 4px;">B. Highest Black-Share Cards (≥ 50% of Cost, ≥ $1,500)</h4>
+          <div class="data-table-wrap scroll-table">
+            <table class="data-table">
+              <thead><tr><th>County &amp; School</th><th class="num">Black Comm. $</th><th class="num">Share %</th><th class="num">Rosenwald $</th><th class="num">Total Cost</th><th>Inspect Scan</th></tr></thead>
+              <tbody id="highShareBody"></tbody>
+            </table>
+          </div>
+          <div class="reviewer-box" data-box="part-3"></div>
+        </div>
+      </details>
+
+      <!-- PART 4 -->
+      <details class="check-part" id="part-4" data-part="part-4">
+        <summary>
+          <div class="part-head-left">
+            <span class="part-kicker">Part 4 of 8 · Chronology · ~10 min</span>
+            <span class="part-title">Review Early/Undated Cards (`1917/1938`, `C.U.B.`) &amp; Multi-Year Additions</span>
+            <span class="part-sub">77 cards carry Fisk’s `1917/1938` catalog range, 44 are marked `C.U.B.` or undated, and 44 combine multiple grant years.</span>
+          </div>
+          <span class="tag tag-provisional part-status">Needs Human Check</span>
+        </summary>
+        <div class="part-body">
+          <p style="margin-top:0; font-size:13.5px; color:var(--ink-muted);">
+            On <a href="funding.html">Funding &amp; Counties</a>, cards labeled <code>1917/1938</code> appear under <code>1917 / early*</code>, while <code>C.U.B.</code> cards have no numeric year. Spot-check the scans below to see whether handwritten completion dates appear on the cards themselves.
+          </p>
+          <div class="data-table-wrap scroll-table">
+            <table class="data-table">
+              <thead><tr><th>County</th><th>School Name</th><th>Fisk Raw Year String</th><th>Inspect Scan</th></tr></thead>
+              <tbody id="undatedBody"></tbody>
+            </table>
+          </div>
+          <div class="reviewer-box" data-box="part-4"></div>
+        </div>
+      </details>
+
+      <!-- PART 5 -->
+      <details class="check-part" id="part-5" data-part="part-5">
+        <summary>
+          <div class="part-head-left">
+            <span class="part-kicker">Part 5 of 8 · Map Precision · ~15 min</span>
+            <span class="part-title">Audit Geocoding Precision Tiers (114 Community + 271 County Approx.)</span>
+            <span class="part-sub">Confirm approximate hollow markers on map.html never read as exact addresses, and flag priority counties for field-locating.</span>
+          </div>
+          <span class="tag tag-provisional part-status">Needs Human Check</span>
+        </summary>
+        <div class="part-body">
+          <ul style="font-size:13.8px; color:var(--ink-muted); padding-left:20px; line-height:1.65;">
+            <li><strong>Tier 1 — Exact NC HPO Site (433 schools, solid dots):</strong> Official lat/lon from NC HPO GIS.</li>
+            <li><strong>Tier 2 — Community Approximate (114 schools, hollow dashed rings):</strong> Matched to an incorporated town or Census Designated Place strictly inside the same county polygon.</li>
+            <li><strong>Tier 3 — County Approximate (271 schools, hollow dashed rings):</strong> Placed on an interior county ring so statewide density is honest without fabricating road coordinates. Can be hidden with one click on <a href="map.html">Statewide Map</a>.</li>
+            <li><strong>Human check task:</strong> Open <a href="map.html">map.html</a>, toggle <em>Include approximate sites</em> off and on, and note any locally known schools in your home county whose exact road location can be upgraded via NC HPO volunteer forms or county deeds.</li>
+          </ul>
+          <div class="reviewer-box" data-box="part-5"></div>
+        </div>
+      </details>
+
+      <!-- PART 6 -->
+      <details class="check-part" id="part-6" data-part="part-6">
+        <summary>
+          <div class="part-head-left">
+            <span class="part-kicker">Part 6 of 8 · AI-Drafted Essays · ~20 min</span>
+            <span class="part-title">Fact-Check 12 Historic Black Neighborhood Stories &amp; Foothills Spotlights</span>
+            <span class="part-sub">Review AI-drafted contextual paragraphs on neighborhoods.html (Walltown, Billingsville, Method, Williston, Shiloh, Tillery, Princeville, Wilkesboro, Morganton).</span>
+          </div>
+          <span class="tag tag-provisional part-status">Needs Human Check</span>
+        </summary>
+        <div class="part-body">
+          <div class="callout" style="margin-top:0;">
+            <strong>AI-Drafted Prose Notice:</strong> While every dollar figure, school count, HOLC Grade D geometric overlap, and NC HPO site name on <a href="neighborhoods.html">Black Neighborhoods</a> comes directly from our harvested datasets, the narrative summaries and <em>“Why it matters”</em> paragraphs were AI-drafted and should be vetted by local historians, descendants, and county archives—especially founding dates, local neighborhood boundaries, and post-1954 closure/Urban Renewal timelines.
+          </div>
+          <p style="font-size:13.5px; color:var(--ink-muted);">
+            Review <a href="neighborhoods.html">neighborhoods.html</a> alongside the cited works on <a href="resources.html#bibliography">Resources &amp; Bibliography</a> (Hanchett 1988, Walker 1996, Cecelski 1994, NC HPO National Register PDFs) and log any wording corrections below.
+          </p>
+          <div class="reviewer-box" data-box="part-6"></div>
+        </div>
+      </details>
+
+      <!-- PART 7 -->
+      <details class="check-part" id="part-7" data-part="part-7">
+        <summary>
+          <div class="part-head-left">
+            <span class="part-kicker">Part 7 of 8 · Church, Educator &amp; Cluster Layers · ~15 min</span>
+            <span class="part-title">Review 54 NC Highway Markers, 455 NC HPO Survey Sites &amp; 650 Community Leads</span>
+            <span class="part-sub">Check for omitted local Black churches/educators (absence in state GIS ≠ absence in history) and verify zero false positives.</span>
+          </div>
+          <span class="tag tag-provisional part-status">Needs Human Check</span>
+        </summary>
+        <div class="part-body">
+          <ul style="font-size:13.8px; color:var(--ink-muted); padding-left:20px; line-height:1.65;">
+            <li><strong>Important archival gap:</strong> NC HPO’s statewide survey (`455` sites across `83` counties) and NC Highway Historical Markers (`54` verified Black educator/church markers) reflect only properties that have been formally surveyed or nominated to date—hundreds of historic rural Black Baptist, A.M.E., and A.M.E. Zion churches and Jeanes supervisors are <em>not yet</em> in state GIS layers.</li>
+            <li><strong>Human check task:</strong> Browse <a href="neighborhoods.html#community-finder">Community Finder</a> for counties you know well (e.g., Wilkes, Burke, Halifax, Durham, Warren), check whether any non-African-American church/site slipped into the 455-site filter, and note local churches, cemeteries, or educators to add in the next pass.</li>
+          </ul>
+          <div class="reviewer-box" data-box="part-7"></div>
+        </div>
+      </details>
+
+      <!-- PART 8 -->
+      <details class="check-part" id="part-8" data-part="part-8">
+        <summary>
+          <div class="part-head-left">
+            <span class="part-kicker">Part 8 of 8 · 3D Architectural Reconstructions · ~10 min</span>
+            <span class="part-title">Verify Schematic 3D Models &amp; Disclaimers (`architecture.html`)</span>
+            <span class="part-sub">Confirm the 1-, 2-, 4-, and 6+ teacher Three.js models clearly read as schematic Bulletin No. 3 illustrations rather than measured building CAD.</span>
+          </div>
+          <span class="tag tag-provisional part-status">Needs Human Check</span>
+        </summary>
+        <div class="part-body">
+          <ul style="font-size:13.8px; color:var(--ink-muted); padding-left:20px; line-height:1.65;">
+            <li><strong>What to check on <a href="architecture.html">3D School Models</a>:</strong> Verify that visitors clearly understand these 3D models illustrate the <em>standardized Julius Rosenwald Fund Community School Plans</em> (Bulletin No. 3, 1924)—showing daylight window banks, cloakrooms, industrial rooms, and folding community-hall partitions—while individual NC schools varied by local terrain, brick vs. frame budget, and later additions.</li>
+            <li>Check that the real 1920s Fisk photograph strips beneath each 3D model accurately match the selected teacher-count plan.</li>
+          </ul>
+          <div class="reviewer-box" data-box="part-8"></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- PRIMARY SOURCES & KPI SUMMARY -->
     <section class="panel">
-      <h2>1. Primary Sources Harvested</h2>
-      <ul style="padding-left:20px; line-height:1.7;">
+      <h2>Primary Sources Harvested</h2>
+      <div class="kpi-grid" id="auditKpis" style="margin:12px 0 18px;"></div>
+      <ul style="padding-left:20px; line-height:1.7; font-size:14px;">
         <li>
-          <strong>Fisk University — John Hope and Aurelia E. Franklin Library, Julius Rosenwald Fund Collection</strong>
+          <strong>Fisk University — Julius Rosenwald Fund Collection</strong>
           (<a href="https://rosenwald.fisk.edu/" target="_blank" rel="noopener">rosenwald.fisk.edu</a>, Omeka S API):
-          <strong>1,716 North Carolina items</strong> harvested in full—comprising <strong>818 School/Structure Cards</strong> (<code>fisk_rf_sf_scnc_*</code>), <strong>859 Original 1920s–1930s Photographs</strong> (<code>fisk_rf_sf_sp*</code>), and <strong>39 School Bus / Transportation Applications</strong> (<code>fisk_rf_sf_tanc_*</code>).
+          <strong>1,716 North Carolina items</strong> — <strong>818 School/Structure Cards</strong> (<code>fisk_rf_sf_scnc_*</code>), <strong>859 Original 1920s–1930s Photographs</strong> (<code>fisk_rf_sf_sp*</code>), and <strong>39 Transportation Applications</strong> (<code>fisk_rf_sf_tanc_*</code>).
         </li>
         <li>
-          <strong>North Carolina State Historic Preservation Office (NC HPO) — Rosenwald Schools GIS Layer</strong>
-          (<a href="https://www.arcgis.com/home/item.html?id=ffb3281d3d7544b082146073f683fbd5" target="_blank" rel="noopener">NC HPO Web Map</a> / <code>gis2.ncdcr.gov/dncrgis/rest/services/NCHPO_Public/NCHPO_African_American/MapServer/0</code>):
-          <strong>501 field-mapped sites</strong> covering National Register listings (<code>NR</code>), Study List properties (<code>SL</code>), Determinations of Eligibility (<code>DOE</code>), Surveyed Extant schools (<code>SO</code>), and documented demolished sites (<code>SD</code>, <code>SLD</code>, <code>NRD</code>, <code>DOED</code>).
+          <strong>NC State Historic Preservation Office (NC HPO) — Rosenwald Schools GIS</strong>
+          (<code>NCHPO_African_American/MapServer/0</code>): <strong>501 mapped sites</strong> (433 matched to Fisk cards, 68 logged in Part 2 above).
         </li>
         <li>
-          <strong>North Carolina Jurisdictional Boundaries &amp; US Census NC Gazetteer:</strong>
-          Official 100-county boundary polygons from NCDCR GIS and 777 North Carolina populated places from the US Census Gazetteer, used exclusively for Tier 2 community-level and Tier 3 county-level approximate placements (verified via point-in-polygon checks so no school is ever placed outside its county).
+          <strong>NC HPO Context Layers — 1930s HOLC Redlining &amp; NC Green Book GIS</strong>
+          (<code>MapServer/1</code> &amp; <code>/2</code>): <strong>123 HOLC Redlining polygons</strong> across 5 NC cities and <strong>349 NC Green Book sites</strong> (1938–1966) across 44 cities and towns.
         </li>
         <li>
-          <strong>NC HPO African American Context Layers — 1930s HOLC Redlining &amp; NC Green Book GIS</strong>
-          (<code>gis2.ncdcr.gov/dncrgis/rest/services/NCHPO_Public/NCHPO_African_American/MapServer/1</code> &amp; <code>/2</code>):
-          <strong>123 HOLC Redlining polygons</strong> across Asheville, Charlotte, Durham, Greensboro, and Winston-Salem (30 Grade D “Hazardous” zones) and <strong>349 North Carolina Green Book sites</strong> (1938–1966) across 44 cities and towns, providing urban and small-town Black neighborhood context directly beneath the Rosenwald schools.
+          <strong>NC Highway Historical Marker Program GIS</strong>
+          (<code>NC_Highway_Historical_Markers/MapServer/0</code>): <strong>1,658 official NC markers</strong> screened → <strong>54 hand-verified markers</strong> (38 Black educators/HBCUs + 16 Black churches).
         </li>
         <li>
-          <strong>NC Highway Historical Marker Program GIS — Black Educators &amp; Historic Black Churches</strong>
-          (<code>gis2.ncdcr.gov/dncrgis/rest/services/NCHHM_Public/NC_Highway_Historical_Markers/MapServer/0</code>):
-          Harvested all <strong>1,658 official NC markers</strong> and hand-verified <strong>54 markers</strong>—<strong>38 Black educators, Rosenwald builders, and HBCUs/normal schools</strong> (including NC Rosenwald Building Agent Dr. George E. Davis <code>L-103</code> and the Warren Grove Rosenwald Schools marker <code>A-89</code>) and <strong>16 historic Black churches and religious conventions</strong>—preserving exact cast inscriptions, GPS locations, and NC Office of Archives &amp; History historical sketches.
+          <strong>NC HPO Statewide Historic Resources Survey — African American Sites</strong>
+          (<code>NCHPO_Historic_Resources/MapServer/14</code>): <strong>455 verified non-Rosenwald sites across 83 counties</strong> (302 churches, 66 neighborhoods, 49 schools, 18 cemeteries, 20 civic/community landmarks), clustered with exact Rosenwald, Green Book, and Highway Marker points (1,291 total) into <strong>141 clusters</strong> and <strong>509 single-site beacons</strong>.
         </li>
         <li>
-          <strong>NC HPO Statewide Historic Resources Survey — African American Churches, Neighborhoods &amp; Cemeteries</strong>
-          (<code>gis2.ncdcr.gov/dncrgis/rest/services/NCHPO_Public/NCHPO_Historic_Resources/MapServer/14</code>):
-          <strong>455 verified non-Rosenwald African American sites across 83 counties</strong> (302 historic Black churches including A.M.E. and A.M.E. Zion congregations, 66 surveyed Black neighborhoods/districts like <em>Berrytown</em> in Burke County, 49 non-Rosenwald Black schools, 18 Black cemeteries, and 20 community landmarks/lodges). Combined with exact Rosenwald schools, Green Book listings, and Highway Markers (1,291 exact points) in a 1.85-mile spatial clustering pass to generate <strong>141 multi-site community clusters</strong> and <strong>509 isolated single-site community beacons</strong>.
-        </li>
-        <li>
-          <strong>Durham County Library — North Carolina Collection Digital Archive</strong>
-          (<a href="https://nccdigital.durhamcountylibrary.org/" target="_blank" rel="noopener">nccdigital.durhamcountylibrary.org</a>):
-          Cross-linked to matching Durham County Rosenwald schools (Hickstown, Lakewood/Lyon Park, Pearsontown, Bragtown, Bahama, Walltown, Russell).
+          <strong>US Census NC Gazetteer, NC Jurisdictional Boundaries &amp; Durham County Library NCC Digital.</strong>
         </li>
       </ul>
-    </section>
-
-    <section class="panel">
-      <h2>2. Geocoding &amp; Cross-Matching Audit</h2>
-      <div class="kpi-grid" id="auditKpis" style="margin:14px 0 18px;"></div>
-      <div class="callout note">
-        <strong>Three Explicit Coordinate Precision Tiers (Never Mixed Silently):</strong>
-        <ol style="margin:6px 0 0; padding-left:20px;">
-          <li><strong>Exact NC HPO Site (432 schools, solid dots on map):</strong> Matched within the same county to an official NC HPO GIS point with verified lat/lon, survey status, road location, and (where listed) National Register PDF nomination.</li>
-          <li><strong>Community Approximate (114 schools, hollow dashed rings):</strong> School name matches an incorporated town or Census Designated Place strictly inside that exact NC county polygon; exact school lot is not yet mapped in NC HPO GIS.</li>
-          <li><strong>County Approximate (272 schools, hollow dashed rings):</strong> Rural or demolished school without an NC HPO or Census place match; placed on a deterministic ring inside its county boundary so statewide density remains visible without fabricating a street location. Can be hidden with one click on the map.</li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2>3. Known Archival Caveats &amp; What Needs Human Checking</h2>
-      <ul style="padding-left:20px; line-height:1.7;">
-        <li><strong>Fisk’s <code>1917/1938</code> Date Label:</strong> In Fisk University’s digital metadata, early pre-1920 grants (from the Tuskegee phase before the Nashville office standardized budget years) and some undated additions carry the literal string <code>1917/1938</code>. We preserve the raw string verbatim and flag it on the yearly chart rather than inventing a single year.</li>
-        <li><strong>Multi-Year Additions on Single Cards:</strong> Several Fisk cards record both an original building and a later classroom addition on one card (e.g., <code>1920-21, 1924-25</code>). Financial totals reflect the cumulative figures typed on Fisk’s card.</li>
-        <li><strong>Blank vs. Zero Dollar Fields:</strong> Forty Fisk cards leave <code>Negroes Contribution</code> blank and 688 leave <code>Whites Contribution</code> blank. Our sums treat blank fields as $0 while noting <em>(blank on card)</em> inside each School File so readers can inspect the scanned card directly.</li>
-        <li><strong>69 Unmatched NC HPO GIS Records:</strong> Sixty-nine sites in NC HPO’s 501-feature Rosenwald GIS layer did not auto-match a Fisk card title (for example, schools renamed locally after Black principals, duplicate original/relocated sites, or local survey entries like <em>Weaverville Colored School</em> in Buncombe or <em>Atkins High School</em> in Forsyth). Rather than force-merging uncertain matches, we log them transparently below.</li>
-      </ul>
-
-      <h3 style="margin-top:18px;">Sample Unmatched NC HPO GIS Sites (Not Auto-Merged)</h3>
-      <div class="data-table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>County</th>
-              <th>NC HPO Site Name</th>
-              <th>Site ID</th>
-              <th>Status</th>
-              <th>Budget Year</th>
-              <th>Location</th>
-            </tr>
-          </thead>
-          <tbody id="unmatchedBody"></tbody>
-        </table>
-      </div>
     </section>
   </main>
 
@@ -132,15 +411,119 @@
         <p>Built following Source-Centered Distant Reading principles. Companion archive to <a href="https://brobin09.github.io/black-durham/" target="_blank" rel="noopener">Black Durham (1919–1965)</a>.</p>
       </div>
       <div>
-        <p><a href="index.html">Overview</a> · <a href="map.html">Map</a> · <a href="schools.html">School Files</a> · <a href="funding.html">Funding</a></p>
+        <p><a href="index.html">Overview</a> · <a href="map.html">Map</a> · <a href="neighborhoods.html">Neighborhoods</a> · <a href="architecture.html">3D Models</a> · <a href="resources.html">Resources</a></p>
       </div>
     </div>
   </footer>
 
   <script>
+    const fmtUSD = n => '$' + Number(n || 0).toLocaleString('en-US');
+    const STORAGE_KEY = 'nc_rosenwald_human_check_v1';
+    const PART_IDS = ['part-1','part-2','part-3','part-4','part-5','part-6','part-7','part-8'];
+    const PART_TITLES = {
+      'part-1': 'Part 1 — Cross-Matched Fuzzy Names & Renaming Aliases',
+      'part-2': 'Part 2 — 68 Unmatched NC HPO GIS Sites',
+      'part-3': 'Part 3 — Financial Mismatches, High-Share Cards & Blank Fields',
+      'part-4': 'Part 4 — Early/Undated Cards (1917/1938, C.U.B.) & Multi-Year Additions',
+      'part-5': 'Part 5 — Geocoding Precision Tiers (Community & County Approx.)',
+      'part-6': 'Part 6 — AI-Drafted Black Neighborhood Narratives & Foothills Spotlights',
+      'part-7': 'Part 7 — 54 NC Highway Markers, 455 Surveyed Sites & 650 Leads',
+      'part-8': 'Part 8 — Schematic 3D Architectural Models (architecture.html)'
+    };
+
+    function loadState() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+      catch { return {}; }
+    }
+    function saveState(st) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch {}
+    }
+
+    function updateProgress(st) {
+      let done = 0;
+      PART_IDS.forEach(pid => {
+        const isDone = !!(st[pid] && st[pid].checked);
+        if (isDone) done++;
+        const det = document.getElementById(pid);
+        if (!det) return;
+        det.classList.toggle('checked', isDone);
+        const badge = det.querySelector('.part-status');
+        if (badge) {
+          badge.textContent = isDone ? 'Checked ✓' : 'Needs Human Check';
+          badge.className = 'tag part-status ' + (isDone ? 'tag-extant' : 'tag-provisional');
+        }
+      });
+      document.getElementById('progText').textContent = `${done} of ${PART_IDS.length} parts verified`;
+      document.getElementById('progFill').style.width = `${Math.round(100 * done / PART_IDS.length)}%`;
+    }
+
+    function mountReviewerBoxes() {
+      const st = loadState();
+      PART_IDS.forEach((pid, idx) => {
+        const box = document.querySelector(`.reviewer-box[data-box="${pid}"]`);
+        if (!box) return;
+        const cur = st[pid] || { checked: false, notes: '' };
+        box.innerHTML = `
+          <div class="reviewer-top">
+            <label class="reviewer-check">
+              <input type="checkbox" id="chk-${pid}" ${cur.checked ? 'checked' : ''} />
+              <span>Mark Part ${idx + 1} human-checked</span>
+            </label>
+            <span style="font-size:11.5px; color:var(--ink-faint);">Notes auto-save in your browser</span>
+          </div>
+          <textarea class="reviewer-notes" id="note-${pid}" placeholder="Add verification notes, corrections, or follow-up leads for Part ${idx + 1}…"></textarea>
+        `;
+        const ta = box.querySelector(`#note-${pid}`);
+        ta.value = cur.notes || '';
+        box.querySelector(`#chk-${pid}`).addEventListener('change', e => {
+          const s = loadState();
+          s[pid] = { ...(s[pid] || {}), checked: e.target.checked };
+          saveState(s);
+          updateProgress(s);
+        });
+        ta.addEventListener('input', e => {
+          const s = loadState();
+          s[pid] = { ...(s[pid] || {}), notes: e.target.value };
+          saveState(s);
+        });
+      });
+      updateProgress(st);
+    }
+
+    document.getElementById('exportNotesBtn').addEventListener('click', () => {
+      const st = loadState();
+      const lines = [
+        '# Human Verification Notes — North Carolina Rosenwald Schools',
+        `Exported: ${new Date().toISOString()}`,
+        ''
+      ];
+      PART_IDS.forEach(pid => {
+        const cur = st[pid] || { checked: false, notes: '' };
+        lines.push(`## [${cur.checked ? 'x' : ' '}] ${PART_TITLES[pid]}`);
+        lines.push(cur.notes && cur.notes.trim() ? cur.notes.trim() : '_No reviewer notes recorded._');
+        lines.push('');
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'nc-rosenwald-human-check-notes.md';
+      a.click();
+    });
+
+    document.getElementById('resetChecksBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      mountReviewerBoxes();
+    });
+
     async function initAudit() {
-      const res = await fetch('data/nc_rosenwald_schools.json');
-      const data = await res.json();
+      mountReviewerBoxes();
+
+      const [scRes, hcRes] = await Promise.all([
+        fetch('data/nc_rosenwald_schools.json'),
+        fetch('data/human_check_audit.json')
+      ]);
+      const data = await scRes.json();
+      const hc = await hcRes.json();
       const s = data.summary;
 
       const cards = [
@@ -148,27 +531,86 @@
         { cls: 'blue', num: s.geo_precision_counts.community_place || 0, label: 'Community Approx.', sub: 'US Census Gazetteer match in same county' },
         { cls: '', num: s.geo_precision_counts.county_centroid || 0, label: 'County Approx.', sub: 'Interior county ring (exact lot unmapped)' },
         { cls: 'gold', num: `${s.fisk_matched_photos}/${s.fisk_total_photos}`, label: 'Fisk Photos Matched', sub: `${s.schools_with_photos} distinct schools with archival photos` },
-        { cls: 'crimson', num: s.hpo_unmatched_count, label: 'Unmatched HPO Sites', sub: 'Logged transparently instead of force-merged' }
+        { cls: 'crimson', num: hc.counts.unmatched_hpo_count, label: 'Unmatched HPO Sites', sub: `${hc.counts.unmatched_hpo_extant} standing · logged in Part 2` }
       ];
       document.getElementById('auditKpis').innerHTML = cards.map(c => `
         <div class="kpi-card ${c.cls}">
           <div class="kpi-num">${c.num}</div>
           <div class="kpi-label">${c.label}</div>
           <div class="kpi-sub">${c.sub}</div>
-        </div>
-      `).join('');
+        </div>`).join('');
 
-      document.getElementById('unmatchedBody').innerHTML = (data.unmatched_hpo_sample || []).map(u => `
+      document.getElementById('aliasCnt').textContent = hc.alias_matches.length;
+      document.getElementById('aliasBody').innerHTML = hc.alias_matches.map(r => `
         <tr>
-          <td><strong>${u.county}</strong></td>
-          <td>${u.site_name}</td>
-          <td><code>${u.site_id || '—'}</code></td>
-          <td><span class="tag tag-unknown">${u.status_code || '—'}</span></td>
-          <td>${u.budget_year || '—'}</td>
-          <td style="font-size:12.5px; color:var(--ink-muted);">${u.location || '—'}</td>
-        </tr>
-      `).join('');
+          <td><strong>${r.county}</strong></td>
+          <td>${r.fisk_name}</td>
+          <td>${r.hpo_name}</td>
+          <td><span class="tag tag-extant">${r.status_code || '—'}</span></td>
+          <td style="white-space:nowrap;"><a href="schools.html#${r.id}">File</a> · <a href="${r.fisk_url}" target="_blank" rel="noopener">Fisk ↗</a></td>
+        </tr>`).join('');
+
+      document.getElementById('fuzzyCnt').textContent = hc.fuzzy_matches.length;
+      document.getElementById('fuzzyBody').innerHTML = hc.fuzzy_matches.map(r => `
+        <tr>
+          <td><strong>${r.county}</strong></td>
+          <td>${r.fisk_name}</td>
+          <td>${r.hpo_name}</td>
+          <td><code>${r.method}</code></td>
+          <td style="white-space:nowrap;"><a href="schools.html#${r.id}">File</a> · <a href="${r.fisk_url}" target="_blank" rel="noopener">Fisk ↗</a></td>
+        </tr>`).join('');
+
+      document.getElementById('unmatchedBody').innerHTML = hc.unmatched_hpo.map(u => {
+        const isExt = ['NR','SL','DOE','SLDOE','SO'].includes(u.status_code);
+        return `
+          <tr>
+            <td><strong>${u.county}</strong></td>
+            <td>${u.site_name}</td>
+            <td><code>${u.site_id || '—'}</code></td>
+            <td><span class="tag ${isExt ? 'tag-extant' : 'tag-unknown'}">${u.status_code || '—'}</span></td>
+            <td style="font-size:12.5px;">${[u.budget_year, u.type].filter(Boolean).join(' · ') || '—'}</td>
+            <td style="font-size:12.5px; color:var(--ink-muted);">${u.location || '—'}</td>
+          </tr>`;
+      }).join('');
+
+      document.getElementById('mismatchCnt').textContent = hc.sum_mismatch_checks.length;
+      document.getElementById('mismatchBody').innerHTML = hc.sum_mismatch_checks.map(r => `
+        <tr>
+          <td><strong>${r.school_name}</strong> (${r.county} Co.)</td>
+          <td class="num">${fmtUSD(r.parts_sum)}</td>
+          <td class="num">${fmtUSD(r.total_cost)}</td>
+          <td class="num" style="color:var(--black-community); font-weight:700;">${r.diff > 0 ? '+' : ''}${fmtUSD(r.diff)}</td>
+          <td style="white-space:nowrap;"><a href="schools.html#${r.id}">File</a> · <a href="${r.fisk_url}" target="_blank" rel="noopener">Fisk Scan ↗</a></td>
+        </tr>`).join('');
+
+      document.getElementById('highShareBody').innerHTML = hc.top_share_checks.map(r => `
+        <tr>
+          <td><strong>${r.school_name}</strong> (${r.county} Co.)</td>
+          <td class="num" style="color:var(--black-community); font-weight:700;">${fmtUSD(r.black_contrib)}</td>
+          <td class="num"><span class="tag tag-crimson">${r.black_pct}%</span></td>
+          <td class="num">${fmtUSD(r.rosenwald_contrib)}</td>
+          <td class="num">${fmtUSD(r.total_cost)}</td>
+          <td style="white-space:nowrap;"><a href="schools.html#${r.id}">File</a> · <a href="${r.fisk_url}" target="_blank" rel="noopener">Fisk Scan ↗</a></td>
+        </tr>`).join('');
+
+      document.getElementById('undatedBody').innerHTML = hc.undated_sample.map(r => `
+        <tr>
+          <td><strong>${r.county}</strong></td>
+          <td>${r.school_name}</td>
+          <td><code>${r.year_raw || '(blank)'}</code></td>
+          <td style="white-space:nowrap;"><a href="schools.html#${r.id}">File</a> · <a href="${r.fisk_url}" target="_blank" rel="noopener">Fisk Scan ↗</a></td>
+        </tr>`).join('');
+
+      // If hash targets a specific part (#part-6), open it cleanly
+      if (window.location.hash && window.location.hash.startsWith('#part-')) {
+        const det = document.getElementById(window.location.hash.slice(1));
+        if (det) {
+          det.open = true;
+          det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
     }
+
     initAudit().catch(err => console.error('Audit init error:', err));
   </script>
 </body>

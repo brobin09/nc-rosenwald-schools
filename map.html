@@ -165,7 +165,7 @@
       position: absolute;
       top: 12px;
       right: 12px;
-      z-index: 650;
+      z-index: 1100;
     }
     .basemap-trigger {
       display: inline-flex;
@@ -585,13 +585,13 @@
         </button>
         <div class="basemap-panel" id="basemapPanel" role="menu" aria-label="Choose map tile style">
           <div class="bm-section-label">Editorial &amp; Street Maps</div>
-          <button class="bm-option active" data-bm="voyager" data-label="Clean Streets" type="button">
+          <button class="bm-option active" data-bm="streets" data-label="Clean Streets" type="button">
             <span class="bm-chip" style="background:linear-gradient(135deg,#f4f2eb 50%,#d9e5d6 50%);"></span>
-            <span class="bm-text"><strong>Clean Modern Streets</strong><span>CartoDB Voyager · Balanced roads &amp; towns</span></span>
+            <span class="bm-text"><strong>Clean Modern Streets</strong><span>Esri World Street Map · Crisp roads &amp; towns</span></span>
           </button>
-          <button class="bm-option" data-bm="positron" data-label="Archival Light" type="button">
+          <button class="bm-option" data-bm="lightgray" data-label="Archival Light" type="button">
             <span class="bm-chip" style="background:linear-gradient(135deg,#f2f2f0 55%,#e0e0dc 55%);"></span>
-            <span class="bm-text"><strong>Archival Light Canvas</strong><span>CartoDB Positron · Best for data &amp; clusters</span></span>
+            <span class="bm-text"><strong>Archival Light Canvas</strong><span>Esri Light Gray · Best for dots &amp; clusters</span></span>
           </button>
           <button class="bm-option" data-bm="natgeo" data-label="Editorial Atlas" type="button">
             <span class="bm-chip" style="background:linear-gradient(135deg,#ece5d1 50%,#c6d8be 50%);"></span>
@@ -601,9 +601,9 @@
             <span class="bm-chip" style="background:linear-gradient(135deg,#f7f3e4 50%,#f4c78d 50%);"></span>
             <span class="bm-text"><strong>Detailed Local Streets</strong><span>OpenStreetMap · Rural lanes, churches &amp; creeks</span></span>
           </button>
-          <button class="bm-option" data-bm="dark" data-label="Dark Archive" type="button">
+          <button class="bm-option" data-bm="darkgray" data-label="Dark Archive" type="button">
             <span class="bm-chip" style="background:linear-gradient(135deg,#22252a 55%,#343a42 55%);"></span>
-            <span class="bm-text"><strong>Dark High-Contrast</strong><span>CartoDB Dark · Makes clusters &amp; HOLC pop</span></span>
+            <span class="bm-text"><strong>Dark High-Contrast</strong><span>Esri Dark Gray · Makes clusters &amp; HOLC pop</span></span>
           </button>
 
           <div class="bm-section-label" style="border-top:1px solid var(--rule); margin-top:4px; padding-top:8px;">Aerial &amp; Terrain Maps</div>
@@ -636,14 +636,18 @@
     const map = L.map('map', { center: [35.55, -79.35], zoom: 7, preferCanvas: true });
 
     const basemaps = {
-      voyager: L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd', maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+      streets: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri — Esri, DeLorme, NAVTEQ, TomTom'
       }),
-      positron: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd', maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
-      }),
+      lightgray: L.layerGroup([
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 16, attribution: 'Tiles &copy; Esri — Esri, HERE, Garmin'
+        }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 16
+        })
+      ]),
       natgeo: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 16,
         attribution: 'Tiles &copy; Esri — National Geographic, DeLorme, NAVTEQ'
@@ -652,10 +656,14 @@
         maxZoom: 19,
         attribution: '&copy; OpenStreetMap contributors'
       }),
-      dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd', maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
-      }),
+      darkgray: L.layerGroup([
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 16, attribution: 'Tiles &copy; Esri — Esri, HERE, Garmin'
+        }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 16
+        })
+      ]),
       hybrid: L.layerGroup([
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
           maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
@@ -684,7 +692,7 @@
         })
       ])
     };
-    let activeBasemap = basemaps.voyager.addTo(map);
+    let activeBasemap = basemaps.streets.addTo(map);
 
     const bmTrigger = document.getElementById('basemapTrigger');
     const bmPanel = document.getElementById('basemapPanel');

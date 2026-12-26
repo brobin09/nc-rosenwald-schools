@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statewide Map — North Carolina Rosenwald Schools (1915–1932)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; }
+    .map-workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      min-height: calc(100vh - 108px);
+      overflow: hidden;
+    }
+    .map-sidebar {
+      background: var(--card);
+      border-right: 1px solid var(--rule-strong);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--rule-strong);
+      background: var(--paper-alt);
+    }
+    .sidebar-tab {
+      padding: 11px 12px;
+      border: none;
+      background: transparent;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .sidebar-tab.active {
+      background: var(--card);
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 26px;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .guide-step {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .guide-step.context-card {
+      background: #fbf6ec;
+      border-left: 4px solid var(--accent);
+    }
+    .guide-step h4 {
+      font-size: 15px;
+      margin-bottom: 5px;
+      color: var(--ink);
+    }
+    .guide-step p { margin: 0 0 8px; color: var(--ink-muted); font-size: 12.5px; line-height: 1.5; }
+    .guide-step p:last-child { margin-bottom: 0; }
+
+    .context-toggles {
+      background: #f5efe2;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .context-toggles-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .try-list { display: flex; flex-direction: column; gap: 6.5px; margin-top: 8px; }
+    .try-btn {
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      padding: 7.5px 10px;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 12.1px;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .try-btn:hover { background: var(--paper-alt); border-color: var(--accent); }
+    .try-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #fbeae7;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .try-pill.rural { background: #e2f1ea; color: #165b41; }
+    .try-pill.church { background: #f3e8ff; color: #6b21a8; }
+    .try-pill.edu { background: #e0e7ff; color: #1e3a8a; }
+    .try-pill.discover { background: #fef3c7; color: #92400e; }
+
+    .filter-group { margin-bottom: 12px; }
+    .filter-group label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .filter-group select, .filter-group input[type="search"] { width: 100%; }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.4px;
+      margin: 5px 0;
+      cursor: pointer;
+      line-height: 1.36;
+    }
+    .check-row input { accent-color: var(--accent); width: 15px; height: 15px; margin-top: 2px; flex-shrink: 0; }
+
+    .count-banner {
+      background: var(--paper-alt);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 9px 12px;
+      margin-bottom: 11px;
+      font-size: 13px;
+    }
+    .count-banner strong { font-size: 17px; font-family: var(--serif); color: var(--accent); }
+
+    .map-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 520px;
+    }
+    #map { width: 100%; height: 100%; min-height: 520px; background: #e8e4da; }
+
+    .basemap-bar {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 600;
+      display: flex;
+      background: rgba(255, 253, 249, 0.96);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .basemap-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 11px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border-right: 1px solid var(--rule);
+    }
+    .basemap-btn:last-child { border-right: none; }
+    .basemap-btn.active { background: var(--ink); color: #fff; }
+
+    .map-legend {
+      position: absolute;
+      bottom: 20px;
+      right: 12px;
+      z-index: 600;
+      background: rgba(255, 253, 249, 0.96);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      padding: 10px 13px;
+      font-size: 11.5px;
+      box-shadow: var(--shadow);
+      max-width: 288px;
+    }
+    .map-legend h5 {
+      margin: 0 0 5px;
+      font-family: var(--sans);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+    .leg-row { display: flex; align-items: center; gap: 7px; margin: 3.5px 0; }
+
+    /* Custom Map Marker Badges */
+    .story-pin-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      border: 2px solid #fffdf9;
+    }
+    .hm-pin-edu {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      background: #1e3a8a;
+      color: #fef08a;
+      border: 1.8px solid #fffdf9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 11px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    }
+    .hm-pin-church {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #6b21a8;
+      color: #fdf4ff;
+      border: 1.8px solid #fffdf9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    }
+
+    /* Leaflet popup customization */
+    .leaflet-popup-content-wrapper {
+      background: var(--card);
+      color: var(--ink);
+      border-radius: var(--radius);
+      border: 1px solid var(--rule-strong);
+      font-family: var(--sans);
+    }
+    .leaflet-popup-content { margin: 12px 14px; min-width: 260px; max-width: 330px; }
+    .pop-title { font-family: var(--serif); font-size: 16px; font-weight: 700; margin: 0 0 3px; }
+    .pop-sub { font-size: 12px; color: var(--ink-muted); margin-bottom: 7px; }
+    .pop-thumb {
+      width: 100%;
+      max-height: 125px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--rule);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .pop-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+      font-size: 12px;
+      margin: 7px 0;
+    }
+    .pop-plaque {
+      background: #f4f1e8;
+      border: 1.5px solid #2b2620;
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-family: var(--serif);
+      font-size: 12.6px;
+      line-height: 1.45;
+      color: var(--ink);
+      margin: 6px 0 8px;
+    }
+    .pop-sacrifice {
+      background: #fdf2f2;
+      border-left: 3px solid var(--black-community);
+      padding: 6px 8px;
+      font-size: 11.8px;
+      color: #7f1d1d;
+      margin: 6px 0;
+      line-height: 1.4;
+    }
+    .pop-cluster-list {
+      margin: 6px 0 8px;
+      padding-left: 16px;
+      font-size: 12px;
+      line-height: 1.45;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+    .pop-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .leaflet-popup-content a.btn { color: var(--ink); text-decoration: none; }
+    .leaflet-popup-content a.btn-primary { color: #ffffff !important; }
+
+    @media (max-width: 860px) {
+      .map-workspace { grid-template-columns: 1fr; grid-template-rows: auto 65vh; overflow: visible; height: auto; }
+      .map-sidebar { border-right: none; border-bottom: 1px solid var(--rule-strong); max-height: none; overflow: visible; }
+      .sidebar-body { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <div class="method-ribbon">
+    <span><strong>Community Finder &amp; Atlas:</strong> 818 Fisk Rosenwald Cards · 455 NC HPO Surveyed Black Churches/Neighborhoods/Cemeteries · 141 Spatial Clusters &amp; 509 Single Beacons · 54 NC Highway Markers · 123 HOLC Zones · 349 Green Book Sites.</span>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-kicker">North Carolina Digital History Archive · 1915–1932</span>
+        <span class="brand-title">North Carolina Rosenwald Schools</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="map.html" class="active">Statewide Map</a>
+        <a href="neighborhoods.html">Black Neighborhoods</a>
+        <a href="architecture.html">3D School Models</a>
+        <a href="schools.html">All 818 School Files</a>
+        <a href="funding.html">Funding &amp; Counties</a>
+        <a href="audit.html">Source Audit</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="map-workspace">
+    <aside class="map-sidebar">
+      <div class="sidebar-tabs" role="tablist">
+        <button class="sidebar-tab active" data-tab="start" type="button">Start here</button>
+        <button class="sidebar-tab" data-tab="filter" type="button">Filter &amp; Layers</button>
+      </div>
+
+      <div class="sidebar-body">
+        <div class="count-banner">
+          Showing <strong id="visibleCount">818</strong> of <span id="totalCount">818</span> schools
+          <div id="visibleSub" style="font-size:12px; color:var(--ink-muted); margin-top:2px;">Loading North Carolina dataset…</div>
+        </div>
+
+        <!-- Always-accessible Community Discovery & Historical Layers -->
+        <div class="context-toggles">
+          <div class="context-toggles-title">Discover Black Communities &amp; Context Layers</div>
+          <label class="check-row">
+            <input type="checkbox" id="lyrClusters" checked />
+            <span><strong style="color:#92400e;">[◯] Community Finder Zones</strong> (141 Multi-Site Clusters + 509 Single Beacons)</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="lyrAASurvey" checked />
+            <span><strong style="color:#b45309;">[◆] NC HPO Black Churches, Neighborhoods &amp; Cemeteries (455)</strong></span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="lyrEducators" checked />
+            <span><strong style="color:#1e3a8a;">[E] Black Educator &amp; School Markers (38)</strong> (NC Highway Markers)</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="lyrChurches" checked />
+            <span><strong style="color:#6b21a8;">[✝] Historic Black Church Markers (16)</strong> (NC Highway Markers)</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="lyrStories" />
+            <span><strong>[★] 12 Curated Neighborhood Stories</strong> (Urban &amp; Rural spotlights)</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="lyrHOLC" />
+            <span><strong>1930s HOLC Redlining Zones</strong> (5 NC cities — Grade D = Redlined)</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="lyrGreenBook" />
+            <span><strong>NC Green Book Sites (349)</strong> (Jim Crow Black businesses &amp; homes)</span>
+          </label>
+        </div>
+
+        <!-- START HERE TAB -->
+        <div class="tab-pane active" id="tab-start">
+          <div class="guide-step context-card">
+            <h4>Finding under-documented Black communities (single beacons &amp; clusters)</h4>
+            <p>In small towns and foothills counties like <strong>Wilkesboro</strong>, <strong>Morganton</strong>, <strong>Old Fort</strong>, <strong>Rutherfordton</strong>, and <strong>Mount Airy</strong>, historic Black neighborhoods rarely appear on modern maps. This map combines <strong>1,291 exact verified sites</strong> (Rosenwald schools, 455 NC HPO surveyed Black churches/neighborhoods/cemeteries, Green Book listings, and Highway Markers) to surface two clues:</p>
+            <p><strong>1. Amber dashed zones (141 Clusters):</strong> 2+ Black institutions within ~1.85 miles—revealing a historic neighborhood corridor (like <em>Lincoln Heights &amp; Green Hill</em> in Wilkesboro or <em>McElrath A.M.E. &amp; Chapel</em> in Burke).<br/>
+            <strong>2. Single Beacons (509 isolated sites):</strong> One lone school or A.M.E. church (like <em>Berrytown</em>, <em>Willow Tree</em>, or <em>Wilksboro</em> at 72% Black-funded)—a starting lead proving an organized Black community stood right there. <a href="neighborhoods.html#community-finder">Browse all discovered clusters →</a></p>
+          </div>
+
+          <div class="guide-step">
+            <h4>Explore Under-Documented Foothills, Clusters &amp; Sacrifice</h4>
+            <p>Click any preset to uncover communities where little public history is mapped:</p>
+            <div class="try-list">
+              <button class="try-btn" id="presetWilkes" type="button">
+                <span><strong>Foothills: Wilkesboro &amp; Wilkes County</strong><br/><span style="color:var(--ink-muted);">Lincoln Heights (NR), Green Hill, Wilksboro (72% Black $), 5 of 6 standing</span></span>
+                <span class="try-pill discover">Discover</span>
+              </button>
+              <button class="try-btn" id="presetBurke" type="button">
+                <span><strong>Foothills: Morganton, Berrytown &amp; Burke Co.</strong><br/><span style="color:var(--ink-muted);">Olive Hill, Berrytown neighborhood, McElrath AME, Willow Tree, Lake James</span></span>
+                <span class="try-pill discover">Discover</span>
+              </button>
+              <button class="try-btn" id="presetBlueRidge" type="button">
+                <span><strong>Blue Ridge: Old Fort, Marion &amp; Rutherfordton</strong><br/><span style="color:var(--ink-muted);">Baptist Side, Mt. Zion AME, Grahamtown &amp; New Hope + St. John’s AME Zion</span></span>
+                <span class="try-pill discover">Discover</span>
+              </button>
+              <button class="try-btn" id="presetUnderDocClusters" type="button">
+                <span><strong>All 111 Small-Town &amp; Rural Clusters</strong><br/><span style="color:var(--ink-muted);">Co-located Black institutions outside NC’s 7 big metros</span></span>
+                <span class="try-pill discover">Clusters</span>
+              </button>
+              <button class="try-btn" id="presetSingleBeacons" type="button">
+                <span><strong>Single-Site Community Beacons (453 Rural Leads)</strong><br/><span style="color:var(--ink-muted);">Isolated schools &amp; AME churches pointing to forgotten settlements</span></span>
+                <span class="try-pill rural">Beacons</span>
+              </button>
+              <button class="try-btn" id="presetSacrifice" type="button">
+                <span><strong>Self-Taxation: Paid 25%–72% Out of Pocket (253)</strong><br/><span style="color:var(--ink-muted);">Non-wealthy communities funding up to 72% of their own school</span></span>
+                <span class="try-pill">Sacrifice</span>
+              </button>
+              <button class="try-btn" id="presetChurchSchools" type="button">
+                <span><strong>Church-Anchored Schools (93) + Black Churches</strong><br/><span style="color:var(--ink-muted);">Mt. Olive, St. John’s, Shiloh, Bethel + 318 Church sites/markers</span></span>
+                <span class="try-pill church">Churches</span>
+              </button>
+              <button class="try-btn" id="presetDurhamHOLC" type="button">
+                <span><strong>Urban: Durham Redlining + Green Book</strong><br/><span style="color:var(--ink-muted);">Walltown, Hickstown &amp; Lyon Park inside HOLC Grade D + 40 Green Book</span></span>
+                <span class="try-pill">Urban</span>
+              </button>
+              <button class="try-btn" id="presetReset" type="button">
+                <span><strong>Reset Statewide View</strong><br/><span style="color:var(--ink-muted);">Show all 818 schools + Community Finder layers</span></span>
+                <span class="try-pill">Reset</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FILTER TAB -->
+        <div class="tab-pane" id="tab-filter">
+          <div class="filter-group">
+            <label for="fClusterMode">Community Finder Mode</label>
+            <select id="fClusterMode">
+              <option value="clusters_all">Multi-Site Clusters Only (141 zones)</option>
+              <option value="underdoc_clusters">Small-Town &amp; Rural Clusters Only (111 zones)</option>
+              <option value="beacons_underdoc">Single-Site Rural Beacons Only (453 leads)</option>
+              <option value="both_all">Show Both Clusters &amp; Single Beacons (650)</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="fSearch">Search School, Town, Church, or Neighborhood</label>
+            <input type="search" id="fSearch" placeholder="e.g. Wilkesboro, Berrytown, Morganton…" />
+          </div>
+
+          <div class="filter-group">
+            <label for="fCounty">County (93 with Rosenwald schools)</label>
+            <select id="fCounty"><option value="">All North Carolina Counties</option></select>
+          </div>
+
+          <div class="filter-group">
+            <label for="fColorMode">Color School Dots By</label>
+            <select id="fColorMode">
+              <option value="status">Surviving Status (Standing / Gone / Unverified)</option>
+              <option value="funding">Black Community Sacrifice (vs. Rosenwald Grant)</option>
+              <option value="size">Urban vs. Rural Scale (Teacher Count)</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="fChoropleth">County Shading Layer</label>
+            <select id="fChoropleth">
+              <option value="count">Shade Counties by Total Schools</option>
+              <option value="black_usd">Shade Counties by Black Community $</option>
+              <option value="black_pct">Shade Counties by Black Share (%)</option>
+              <option value="none">County Outlines Only (No Fill)</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="fStatus">Surviving Status (NC HPO)</label>
+            <select id="fStatus">
+              <option value="all">All Statuses (818)</option>
+              <option value="extant">Standing / Extant Only (151)</option>
+              <option value="nr">National Register Listed Only (33)</option>
+              <option value="demolished">Documented Demolished / Gone (282)</option>
+              <option value="unknown">Status Unverified (385)</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="fStruct">Structure Type</label>
+            <select id="fStruct">
+              <option value="all">All Structures</option>
+              <option value="School">Schools Only</option>
+              <option value="Industrial Shop">Industrial Shops Only</option>
+              <option value="Teacher Home">Teacher Homes Only</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="fSize">Community Scale (Teachers)</label>
+            <select id="fSize">
+              <option value="all">Any Size (Urban &amp; Rural)</option>
+              <option value="1-2">1–2 Teacher (Rural Crossroads)</option>
+              <option value="3-5">3–5 Teacher (Consolidated / Edge-of-Town)</option>
+              <option value="6+">6+ Teacher (Urban / County Training High)</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label>Sacrifice, Church &amp; Precision Toggles</label>
+            <label class="check-row"><input type="checkbox" id="fIncludeApprox" checked /> Include approximate sites (community &amp; county rings)</label>
+            <label class="check-row"><input type="checkbox" id="fOnlySacrifice" /> High Self-Taxation: Black community paid ≥ 25% of cost (253)</label>
+            <label class="check-row"><input type="checkbox" id="fOnlyChurchSchools" /> Church-Anchored Rosenwald Schools only (93)</label>
+            <label class="check-row"><input type="checkbox" id="fOnlyBlackBeat" /> Black community $ &gt; Rosenwald grant (295)</label>
+            <label class="check-row"><input type="checkbox" id="fOnlyPhotos" /> Only schools with 1920s–1930s archival photos</label>
+          </div>
+
+          <button class="btn btn-sm" id="clearFiltersBtn" type="button" style="width:100%; justify-content:center;">Reset All Filters</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="map-stage" aria-label="Interactive North Carolina Rosenwald Schools map">
+      <div id="map"></div>
+      <div class="basemap-bar" role="group" aria-label="Basemap switcher">
+        <button class="basemap-btn active" data-bm="streets" type="button">Modern Streets</button>
+        <button class="basemap-btn" data-bm="satellite" type="button">Satellite Aerial</button>
+        <button class="basemap-btn" data-bm="topo" type="button">USGS Topo</button>
+      </div>
+      <div class="map-legend" id="mapLegend"></div>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const fmtUSD = n => '$' + Number(n || 0).toLocaleString('en-US');
+
+    const map = L.map('map', { center: [35.55, -79.35], zoom: 7, preferCanvas: true });
+
+    const basemaps = {
+      streets: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }),
+      satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
+      }),
+      topo: L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 16,
+        attribution: 'USGS National Map Topo'
+      })
+    };
+    let activeBasemap = basemaps.streets.addTo(map);
+
+    document.querySelectorAll('.basemap-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.bm;
+        if (!basemaps[key]) return;
+        map.removeLayer(activeBasemap);
+        activeBasemap = basemaps[key].addTo(map);
+        document.querySelectorAll('.basemap-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    document.querySelectorAll('.sidebar-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.toggle('active', t === tab));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab.dataset.tab));
+      });
+    });
+
+    let allSchools = [];
+    let schoolsById = {};
+    let countyGeoJSON = null;
+    let holcGeoJSON = null;
+    let greenBookGeoJSON = null;
+    let blackMarkersGeoJSON = null;
+    let aaSurveyGeoJSON = null;
+    let discoveredData = null;
+    let neighborhoods = [];
+
+    let countyLayer = null;
+    let holcLayer = null;
+    let clusterLayer = L.layerGroup();
+    let aaSurveyLayer = L.layerGroup();
+    let greenBookLayer = L.layerGroup();
+    let educatorLayer = L.layerGroup();
+    let churchLayer = L.layerGroup();
+    let storiesLayer = L.layerGroup();
+    let markerGroup = L.layerGroup().addTo(map);
+
+    let markersById = {};
+    let clusterCirclesById = {};
+    let storyMarkersById = {};
+    let countiesByName = {};
+
+    const els = {
+      clusterMode: document.getElementById('fClusterMode'),
+      search: document.getElementById('fSearch'),
+      county: document.getElementById('fCounty'),
+      colorMode: document.getElementById('fColorMode'),
+      choropleth: document.getElementById('fChoropleth'),
+      status: document.getElementById('fStatus'),
+      struct: document.getElementById('fStruct'),
+      size: document.getElementById('fSize'),
+      includeApprox: document.getElementById('fIncludeApprox'),
+      onlySacrifice: document.getElementById('fOnlySacrifice'),
+      onlyChurchSchools: document.getElementById('fOnlyChurchSchools'),
+      onlyBlackBeat: document.getElementById('fOnlyBlackBeat'),
+      onlyPhotos: document.getElementById('fOnlyPhotos'),
+      lyrClusters: document.getElementById('lyrClusters'),
+      lyrAASurvey: document.getElementById('lyrAASurvey'),
+      lyrEducators: document.getElementById('lyrEducators'),
+      lyrChurches: document.getElementById('lyrChurches'),
+      lyrStories: document.getElementById('lyrStories'),
+      lyrHOLC: document.getElementById('lyrHOLC'),
+      lyrGreenBook: document.getElementById('lyrGreenBook'),
+      visibleCount: document.getElementById('visibleCount'),
+      totalCount: document.getElementById('totalCount'),
+      visibleSub: document.getElementById('visibleSub'),
+      legend: document.getElementById('mapLegend')
+    };
+
+    const HOLC_COLORS = {
+      A: { fill: '#2f855a', stroke: '#1c4532', label: 'Grade A — Best' },
+      B: { fill: '#3182ce', stroke: '#1a365d', label: 'Grade B — Still Desirable' },
+      C: { fill: '#d69e2e', stroke: '#744210', label: 'Grade C — Definitely Declining' },
+      D: { fill: '#c53030', stroke: '#742a2a', label: 'Grade D — Hazardous (Redlined)' }
+    };
+
+    const AA_CAT_COLORS = {
+      neighborhood: { fill: '#92400e', label: 'Surveyed Black Neighborhood / District' },
+      church:       { fill: '#9333ea', label: 'Surveyed Historic Black Church' },
+      cemetery:     { fill: '#475569', label: 'Surveyed Black Cemetery' },
+      school:       { fill: '#1d4ed8', label: 'Surveyed Non-Rosenwald Black School' },
+      civic_business: { fill: '#b45309', label: 'Black Lodge / Civic / Business Site' },
+      community_site: { fill: '#b45309', label: 'Black Community Landmark' }
+    };
+
+    function getDotColor(sc, mode) {
+      if (mode === 'funding') {
+        if (sc.black_pct >= 25) return '#7f1d1d';
+        if (sc.black_exceeds_rosenwald) return '#c53030';
+        if (sc.black_contrib >= sc.rosenwald_contrib && sc.rosenwald_contrib > 0) return '#b7791f';
+        return '#2c5282';
+      }
+      if (mode === 'size') {
+        const t = sc.teacher_num || 0;
+        if (t >= 6) return '#7c2d12';
+        if (t >= 3) return '#b7791f';
+        return '#2c5282';
+      }
+      if (sc.hpo && sc.hpo.status_code === 'NR') return '#14532d';
+      if (sc.status_group === 'extant') return '#22664d';
+      if (sc.status_group === 'demolished') return '#9a3412';
+      return '#64748b';
+    }
+
+    function updateLegend() {
+      const mode = els.colorMode.value;
+      let rows = '';
+      if (mode === 'status') {
+        rows = `
+          <div class="leg-row"><span class="swatch circle" style="background:#14532d"></span> National Register (Extant)</div>
+          <div class="leg-row"><span class="swatch circle" style="background:#22664d"></span> Other Standing (Extant)</div>
+          <div class="leg-row"><span class="swatch circle" style="background:#9a3412"></span> Demolished / Gone (NC HPO)</div>
+          <div class="leg-row"><span class="swatch circle" style="background:#64748b"></span> Status Unverified</div>`;
+      } else if (mode === 'funding') {
+        rows = `
+          <div class="leg-row"><span class="swatch circle" style="background:#7f1d1d"></span> Black Community Paid ≥ 25% of Cost</div>
+          <div class="leg-row"><span class="swatch circle" style="background:#c53030"></span> Black Community $ &gt; Rosenwald</div>
+          <div class="leg-row"><span class="swatch circle" style="background:#b7791f"></span> Black Community $ = Rosenwald</div>
+          <div class="leg-row"><span class="swatch circle" style="background:#2c5282"></span> Public / Rosenwald Led</div>`;
+      } else {
+        rows = `
+          <div class="leg-row"><span class="swatch circle" style="background:#2c5282"></span> 1–2 Teacher (Rural Crossroads)</div>
+          <div class="leg-row"><span class="swatch circle" style="background:#b7791f"></span> 3–5 Teacher (Consolidated)</div>
+          <div class="leg-row"><span class="swatch circle" style="background:#7c2d12"></span> 6+ Teacher (Urban / High School)</div>`;
+      }
+
+      let extra = '';
+      if (els.lyrClusters.checked) {
+        extra += `<div class="leg-row"><span class="swatch circle" style="background:rgba(217,119,6,0.25); border:1.8px dashed #b45309;"></span> Discovered Black Community Zone</div>`;
+      }
+      if (els.lyrAASurvey.checked) {
+        extra += `<div class="leg-row"><span class="swatch" style="background:#9333ea; transform:rotate(45deg); width:9px; height:9px;"></span> NC HPO Black Church / Neighborhood (455)</div>`;
+      }
+      if (els.lyrEducators.checked) {
+        extra += `<div class="leg-row"><span class="swatch" style="background:#1e3a8a; color:#fef08a; font-size:9px; display:inline-flex; align-items:center; justify-content:center; font-weight:700;">E</span> Black Educator / School Marker (38)</div>`;
+      }
+      if (els.lyrChurches.checked) {
+        extra += `<div class="leg-row"><span class="swatch circle" style="background:#6b21a8; color:#fff; font-size:9px; display:inline-flex; align-items:center; justify-content:center; font-weight:700;">✝</span> Historic Black Church Marker (16)</div>`;
+      }
+      if (els.lyrGreenBook.checked) {
+        extra += `<div class="leg-row"><span class="swatch circle" style="background:#0f766e;"></span> Green Book Site (349)</div>`;
+      }
+      if (els.lyrHOLC.checked) {
+        extra += `<div class="leg-row"><span class="swatch" style="background:rgba(197,48,48,0.45); border:1px solid #742a2a;"></span> 1930s HOLC Grade D (Redlined)</div>`;
+      }
+
+      els.legend.innerHTML = `
+        <h5>Map Key</h5>
+        ${rows}
+        <hr style="border:none; border-top:1px solid var(--rule); margin:5px 0;" />
+        <div class="leg-row"><span class="swatch circle" style="background:var(--ink)"></span> Solid = Exact NC HPO · <span class="swatch circle hollow" style="margin-left:3px;"></span> Hollow = Approx.</div>
+        ${extra ? '<hr style="border:none; border-top:1px solid var(--rule); margin:5px 0;" />' + extra : ''}
+      `;
+    }
+
+    function choroplethFill(props, mode) {
+      if (mode === 'none') return 'transparent';
+      if (mode === 'count') {
+        const c = props.count || 0;
+        if (c === 0) return '#f1ede4';
+        if (c >= 25) return '#7c2d12';
+        if (c >= 18) return '#9a3412';
+        if (c >= 12) return '#c2410c';
+        if (c >= 6)  return '#ea580c';
+        return '#fed7aa';
+      }
+      if (mode === 'black_usd') {
+        const v = props.black_contrib || 0;
+        if (v === 0) return '#f1ede4';
+        if (v >= 20000) return '#7f1d1d';
+        if (v >= 12000) return '#9b2c2c';
+        if (v >= 6000)  return '#c53030';
+        if (v >= 2500)  return '#e53e3e';
+        return '#fecaca';
+      }
+      if (mode === 'black_pct') {
+        const p = props.black_pct || 0;
+        if ((props.count || 0) === 0) return '#f1ede4';
+        if (p >= 22) return '#7f1d1d';
+        if (p >= 16) return '#9b2c2c';
+        if (p >= 11) return '#c53030';
+        if (p >= 6)  return '#e53e3e';
+        return '#fecaca';
+      }
+      return 'transparent';
+    }
+
+    function renderCounties() {
+      if (!countyGeoJSON) return;
+      if (countyLayer) map.removeLayer(countyLayer);
+      const mode = els.choropleth.value;
+      const selectedCounty = els.county.value;
+
+      countyLayer = L.geoJSON(countyGeoJSON, {
+        style: feat => {
+          const p = feat.properties;
+          const isSel = selectedCounty && p.county === selectedCounty;
+          return {
+            color: isSel ? '#1f1d1a' : '#8a8070',
+            weight: isSel ? 2.5 : 0.9,
+            fillColor: choroplethFill(p, mode),
+            fillOpacity: mode === 'none' ? 0 : (isSel ? 0.23 : 0.16)
+          };
+        },
+        onEachFeature: (feat, layer) => {
+          const p = feat.properties;
+          layer.bindTooltip(
+            `<strong>${p.county} County</strong><br/>${p.count} Rosenwald card${p.count === 1 ? '' : 's'} · ${p.extant} standing<br/>Black community: ${fmtUSD(p.black_contrib)} (${p.black_pct}%)`,
+            { sticky: true }
+          );
+          layer.on('click', () => {
+            if (p.count > 0) {
+              els.county.value = p.county;
+              renderSchools();
+              renderCounties();
+              renderClusters();
+              map.fitBounds(layer.getBounds().pad(0.18));
+            }
+          });
+        }
+      }).addTo(map);
+      countyLayer.bringToBack();
+    }
+
+    function buildClusterPopup(cl) {
+      const isCluster = cl.type === 'cluster';
+      const badge = isCluster
+        ? `<span class="tag tag-provisional">Multi-Site Cluster (${cl.total_traces} Traces)</span>`
+        : `<span class="tag tag-extant">Single-Site Community Beacon</span>`;
+      const udBadge = cl.under_documented
+        ? '<span class="tag tag-exact">Small-Town / Rural Lead</span>' : '';
+
+      const kindLabels = {
+        rosenwald: 'Rosenwald School',
+        aa_survey: 'NC HPO Survey',
+        greenbook: 'Green Book',
+        highway_marker: 'NC Marker'
+      };
+      const itemsHtml = (cl.members || []).map(m => {
+        const money = m.black_contrib > 0 ? ` — <strong>${fmtUSD(m.black_contrib)} (${m.black_pct}%)</strong>` : '';
+        const loc = m.location ? `<br/><span style="color:var(--ink-faint); font-size:11px;">${m.location}</span>` : '';
+        const namePart = m.link && m.link.startsWith('schools.html')
+          ? `<a href="${m.link}"><strong>${m.name}</strong></a>`
+          : (m.link && m.link.startsWith('http')
+            ? `<a href="${m.link}" target="_blank" rel="noopener"><strong>${m.name}</strong> ↗</a>`
+            : `<strong>${m.name}</strong>`);
+        return `<li>[${kindLabels[m.kind] || m.kind}] ${namePart}${money}${loc}</li>`;
+      }).join('');
+
+      const twpText = cl.townships && cl.townships.length > 0 ? ` · ${cl.townships.join(', ')} Twp.` : '';
+
+      return `
+        <div class="pop-sub" style="text-transform:uppercase; font-weight:700; color:#92400e; margin-bottom:2px;">
+          ${isCluster ? 'Discovered Historic Black Community Cluster' : 'Single-Site Black Community Beacon'}
+        </div>
+        <div class="pop-title">${cl.label}</div>
+        <div class="pop-sub">${cl.county} County${twpText}</div>
+        <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px;">${badge}${udBadge}</div>
+        ${cl.black_contrib_total > 0 ? `<div style="font-size:12px; margin-bottom:5px;"><strong>Combined Black Community Cash Raised:</strong> <span style="color:var(--black-community); font-weight:700;">${fmtUSD(cl.black_contrib_total)}</span></div>` : ''}
+        <div style="font-size:11.5px; font-weight:700; color:var(--ink-muted); margin-top:4px;">Co-located Institutional Traces (~1.85 mi radius):</div>
+        <ul class="pop-cluster-list">${itemsHtml}</ul>
+        <div style="font-size:11.5px; background:var(--paper); border-left:3px solid #b45309; padding:6px 8px; color:var(--ink-muted);">
+          <strong>Research Lead:</strong> ${isCluster
+            ? 'Multiple surviving Black institutions within walking or wagon distance strongly indicate a historic Black neighborhood or rural settlement.'
+            : 'An isolated Rosenwald school or A.M.E. church in a rural township is often the clearest surviving map clue to an under-documented Black community. Check 1920–1940 Census Enumeration Districts and county deeds for this township &amp; road.'}
+        </div>
+        <div class="pop-actions">
+          <a class="btn btn-primary btn-sm" href="schools.html#county=${encodeURIComponent(cl.county)}">All ${cl.county} Co. Files →</a>
+        </div>
+      `;
+    }
+
+    function renderClusters() {
+      clusterLayer.clearLayers();
+      clusterCirclesById = {};
+      if (!els.lyrClusters.checked || !discoveredData) {
+        if (map.hasLayer(clusterLayer)) map.removeLayer(clusterLayer);
+        return;
+      }
+
+      const mode = els.clusterMode.value;
+      const selCounty = els.county.value;
+
+      for (const cl of discoveredData.communities) {
+        if (selCounty && cl.county !== selCounty) continue;
+        if (mode === 'clusters_all' && cl.type !== 'cluster') continue;
+        if (mode === 'underdoc_clusters' && !(cl.type === 'cluster' && cl.under_documented)) continue;
+        if (mode === 'beacons_underdoc' && !(cl.type === 'single_beacon' && cl.under_documented)) continue;
+
+        const isCluster = cl.type === 'cluster';
+        const circle = L.circle([cl.lat, cl.lon], {
+          radius: isCluster ? cl.radius_m : 950,
+          color: isCluster ? '#b45309' : '#0f766e',
+          weight: isCluster ? 2 : 1.4,
+          dashArray: isCluster ? '5 4' : '2 4',
+          fillColor: isCluster ? '#f59e0b' : '#14b8a6',
+          fillOpacity: isCluster ? 0.17 : 0.10
+        });
+        circle.bindTooltip(
+          `<strong>${cl.label}</strong><br/>${isCluster ? `${cl.total_traces} co-located Black institutions` : 'Single-site community beacon'}${cl.black_contrib_total > 0 ? ' · Black $: ' + fmtUSD(cl.black_contrib_total) : ''}`,
+          { sticky: true }
+        );
+        circle.bindPopup(() => buildClusterPopup(cl), {
+          maxWidth: 335,
+          autoPanPaddingTopLeft: L.point(20, 68),
+          autoPanPaddingBottomRight: L.point(20, 24)
+        });
+        circle.on('popupopen', () => circle.closeTooltip());
+        circle.addTo(clusterLayer);
+        clusterCirclesById[cl.id] = circle;
+      }
+      if (!map.hasLayer(clusterLayer)) clusterLayer.addTo(map);
+    }
+
+    function buildHighwayMarkerPopup(p) {
+      const isEdu = p.category === 'educator';
+      const accent = isEdu ? '#1e3a8a' : '#6b21a8';
+      const label = isEdu ? 'NC Highway Historical Marker · Black Educator / School' : 'NC Highway Historical Marker · Historic Black Church';
+      return `
+        <div class="pop-sub" style="text-transform:uppercase; font-weight:700; color:${accent}; margin-bottom:2px;">${label}</div>
+        <div class="pop-title">${p.title}</div>
+        <div class="pop-sub">Marker <code>${p.marker_id}</code>${p.year_cast ? ' · Cast ' + p.year_cast : ''} · ${p.role}</div>
+        <div class="pop-plaque">“${p.text}”</div>
+        ${p.location ? `<div style="font-size:11.8px; color:var(--ink-muted); margin-bottom:5px;"><strong>Location:</strong> ${p.location}</div>` : ''}
+        ${p.sketch ? `<p style="font-size:12px; color:var(--ink-muted); margin:5px 0 0; line-height:1.45;">${p.sketch}</p>` : ''}
+        <p style="font-size:11px; color:var(--ink-faint); margin:7px 0 0;">Source: NC Office of Archives &amp; History, Highway Historical Marker Program (NC DNCR GIS).</p>
+      `;
+    }
+
+    function syncContextLayers() {
+      // 0. Community Finder zones
+      renderClusters();
+
+      // 1. NC HPO Surveyed African American Churches, Neighborhoods & Cemeteries (455)
+      if (els.lyrAASurvey.checked && aaSurveyGeoJSON) {
+        if (aaSurveyLayer.getLayers().length === 0) {
+          aaSurveyGeoJSON.features.forEach(f => {
+            const [lon, lat] = f.geometry.coordinates;
+            const p = f.properties;
+            const cfg = AA_CAT_COLORS[p.category] || AA_CAT_COLORS.community_site;
+            const m = L.circleMarker([lat, lon], {
+              radius: p.category === 'neighborhood' ? 6.5 : 4.5,
+              color: '#ffffff',
+              weight: 1.2,
+              fillColor: cfg.fill,
+              fillOpacity: 0.88
+            });
+            const nrBtn = p.link_path && p.link_path.startsWith('http')
+              ? `<a class="btn btn-primary btn-sm" href="${p.link_path}" target="_blank" rel="noopener">NC HPO / NR PDF ↗</a>` : '';
+            m.bindPopup(`
+              <div class="pop-sub" style="text-transform:uppercase; font-weight:700; color:${cfg.fill}; margin-bottom:2px;">${cfg.label}</div>
+              <div class="pop-title">${p.name}</div>
+              <div class="pop-sub">${p.county} County${p.township ? ' · ' + p.township + ' Twp.' : ''}${p.site_id ? ' · HPO ' + p.site_id : ''}</div>
+              ${p.location ? `<div style="font-size:12px; color:var(--ink-muted); margin-bottom:5px;"><strong>Location:</strong> ${p.location}</div>` : ''}
+              ${p.description ? `<p style="font-size:12px; color:var(--ink); margin:0 0 6px;">${p.description}</p>` : ''}
+              ${nrBtn ? `<div class="pop-actions">${nrBtn}</div>` : ''}
+              <p style="font-size:11px; color:var(--ink-faint); margin:7px 0 0;">Source: NC State Historic Preservation Office Statewide Survey GIS (Status: ${p.status || 'Surveyed'}).</p>
+            `, { maxWidth: 315, autoPanPaddingTopLeft: L.point(20, 68), autoPanPaddingBottomRight: L.point(20, 24) });
+            m.addTo(aaSurveyLayer);
+          });
+        }
+        if (!map.hasLayer(aaSurveyLayer)) aaSurveyLayer.addTo(map);
+      } else if (map.hasLayer(aaSurveyLayer)) {
+        map.removeLayer(aaSurveyLayer);
+      }
+
+      // 2. Official NC Black Educator & School Highway Markers (38)
+      if (els.lyrEducators.checked && blackMarkersGeoJSON) {
+        if (educatorLayer.getLayers().length === 0) {
+          blackMarkersGeoJSON.features
+            .filter(f => f.properties.category === 'educator')
+            .forEach(f => {
+              const [lon, lat] = f.geometry.coordinates;
+              const p = f.properties;
+              const icon = L.divIcon({
+                className: '',
+                html: `<div class="hm-pin-edu" title="${p.title} (${p.marker_id})">E</div>`,
+                iconSize: [20, 20],
+                iconAnchor: [10, 10]
+              });
+              const m = L.marker([lat, lon], { icon, zIndexOffset: 380 });
+              m.bindPopup(buildHighwayMarkerPopup(p), {
+                maxWidth: 325,
+                autoPanPaddingTopLeft: L.point(20, 68),
+                autoPanPaddingBottomRight: L.point(20, 24)
+              });
+              m.addTo(educatorLayer);
+            });
+        }
+        if (!map.hasLayer(educatorLayer)) educatorLayer.addTo(map);
+      } else if (map.hasLayer(educatorLayer)) {
+        map.removeLayer(educatorLayer);
+      }
+
+      // 3. Official NC Historic Black Church Highway Markers (16)
+      if (els.lyrChurches.checked && blackMarkersGeoJSON) {
+        if (churchLayer.getLayers().length === 0) {
+          blackMarkersGeoJSON.features
+            .filter(f => f.properties.category === 'church')
+            .forEach(f => {
+              const [lon, lat] = f.geometry.coordinates;
+              const p = f.properties;
+              const icon = L.divIcon({
+                className: '',
+                html: `<div class="hm-pin-church" title="${p.title} (${p.marker_id})">✝</div>`,
+                iconSize: [20, 20],
+                iconAnchor: [10, 10]
+              });
+              const m = L.marker([lat, lon], { icon, zIndexOffset: 390 });
+              m.bindPopup(buildHighwayMarkerPopup(p), {
+                maxWidth: 325,
+                autoPanPaddingTopLeft: L.point(20, 68),
+                autoPanPaddingBottomRight: L.point(20, 24)
+              });
+              m.addTo(churchLayer);
+            });
+        }
+        if (!map.hasLayer(churchLayer)) churchLayer.addTo(map);
+      } else if (map.hasLayer(churchLayer)) {
+        map.removeLayer(churchLayer);
+      }
+
+      // 4. HOLC Redlining polygons
+      if (els.lyrHOLC.checked && holcGeoJSON) {
+        if (!holcLayer) {
+          holcLayer = L.geoJSON(holcGeoJSON, {
+            style: feat => {
+              const g = feat.properties.grade || 'C';
+              const cfg = HOLC_COLORS[g] || HOLC_COLORS.C;
+              return {
+                color: cfg.stroke,
+                weight: g === 'D' ? 1.8 : 1.1,
+                fillColor: cfg.fill,
+                fillOpacity: g === 'D' ? 0.36 : 0.22
+              };
+            },
+            onEachFeature: (feat, layer) => {
+              const p = feat.properties;
+              const cfg = HOLC_COLORS[p.grade] || HOLC_COLORS.C;
+              layer.bindPopup(`
+                <div class="pop-title">1930s HOLC ${cfg.label}</div>
+                <div class="pop-sub">${p.city}, North Carolina · NC HPO GIS</div>
+                <p style="font-size:12.5px; margin:6px 0 0; color:var(--ink-muted);">
+                  ${p.grade === 'D'
+                    ? 'Federal Home Owners’ Loan Corporation appraisers redlined Grade D neighborhoods—overwhelmingly Black and working-class—cutting residents off from federally backed mortgages and home equity.'
+                    : '1930s federal residential security zone mapped by the Home Owners’ Loan Corporation.'}
+                </p>
+              `, { autoPanPaddingTopLeft: L.point(20, 68) });
+            }
+          });
+        }
+        if (!map.hasLayer(holcLayer)) holcLayer.addTo(map);
+      } else if (holcLayer && map.hasLayer(holcLayer)) {
+        map.removeLayer(holcLayer);
+      }
+
+      // 5. Green Book sites
+      if (els.lyrGreenBook.checked && greenBookGeoJSON) {
+        if (greenBookLayer.getLayers().length === 0) {
+          greenBookGeoJSON.features.forEach(f => {
+            const [lon, lat] = f.geometry.coordinates;
+            const p = f.properties;
+            const m = L.circleMarker([lat, lon], {
+              radius: 4.5,
+              color: '#ffffff',
+              weight: 1.2,
+              fillColor: '#0f766e',
+              fillOpacity: 0.9
+            });
+            m.bindPopup(`
+              <div class="pop-sub" style="text-transform:uppercase; font-weight:700; color:#0f766e; margin-bottom:2px;">NC Green Book Site (1938–1966)</div>
+              <div class="pop-title">${p.name}</div>
+              <div class="pop-sub">${[p.address, p.city, p.county ? p.county + ' Co.' : ''].filter(Boolean).join(' · ')}</div>
+              <div style="font-size:12px; color:var(--ink-muted);">
+                ${p.category ? `<div><strong>Type:</strong> ${p.category}</div>` : ''}
+                ${p.years ? `<div><strong>Listed:</strong> ${p.years}</div>` : ''}
+                ${p.status ? `<div><strong>Status:</strong> ${p.status}</div>` : ''}
+              </div>
+              <p style="font-size:11.5px; color:var(--ink-faint); margin:7px 0 0;">Source: NC State Historic Preservation Office African American GIS (Green Book Layer).</p>
+            `, { autoPanPaddingTopLeft: L.point(20, 68) });
+            m.addTo(greenBookLayer);
+          });
+        }
+        if (!map.hasLayer(greenBookLayer)) greenBookLayer.addTo(map);
+      } else if (map.hasLayer(greenBookLayer)) {
+        map.removeLayer(greenBookLayer);
+      }
+
+      // 6. 12 Curated Historic Black Neighborhood story pins
+      if (els.lyrStories.checked && neighborhoods.length > 0) {
+        if (storiesLayer.getLayers().length === 0) {
+          neighborhoods.forEach(nb => {
+            const bg = nb.kind === 'urban' ? '#7f1d1d' : '#165b41';
+            const icon = L.divIcon({
+              className: '',
+              html: `<div class="story-pin-icon" style="width:24px; height:24px; background:${bg};" title="${nb.name}">★</div>`,
+              iconSize: [24, 24],
+              iconAnchor: [12, 12]
+            });
+            const m = L.marker([nb.lat, nb.lon], { icon, zIndexOffset: 500 });
+            const linksHtml = (nb.school_ids || [])
+              .map(sid => schoolsById[sid])
+              .filter(Boolean)
+              .map(sc => `<a class="btn btn-sm" href="schools.html#${sc.id}">${sc.school_name} →</a>`)
+              .join('');
+
+            m.bindPopup(`
+              <div class="pop-sub" style="text-transform:uppercase; font-weight:700; color:${bg}; margin-bottom:2px;">
+                ${nb.kind === 'urban' ? 'Urban Black Neighborhood' : 'Rural Black Community'} · ${nb.region}
+              </div>
+              <div class="pop-title">${nb.name}</div>
+              <div style="font-size:12px; font-weight:600; color:var(--ink); margin-bottom:6px;">${nb.headline}</div>
+              <p style="font-size:12.5px; margin:0 0 7px; color:var(--ink-muted); line-height:1.45;">${nb.summary}</p>
+              <p style="font-size:12px; margin:0 0 8px; padding:7px 9px; background:var(--paper); border-left:3px solid ${bg}; color:var(--ink);">
+                <strong>Why it matters:</strong> ${nb.why_it_matters}
+              </p>
+              <div class="pop-actions">
+                ${linksHtml}
+                <a class="btn btn-primary btn-sm" href="neighborhoods.html#${nb.id}">Full Context →</a>
+              </div>
+            `, { maxWidth: 325, autoPanPaddingTopLeft: L.point(20, 68), autoPanPaddingBottomRight: L.point(20, 24) });
+            m.addTo(storiesLayer);
+            storyMarkersById[nb.id] = m;
+          });
+        }
+        if (!map.hasLayer(storiesLayer)) storiesLayer.addTo(map);
+      } else if (map.hasLayer(storiesLayer)) {
+        map.removeLayer(storiesLayer);
+      }
+
+      updateLegend();
+    }
+
+    function buildPopup(sc) {
+      const thumbHtml = sc.photos && sc.photos.length > 0 && sc.photos[0].thumb
+        ? `<img class="pop-thumb" src="${sc.photos[0].thumb}" alt="Archival photograph of ${sc.school_name}" />`
+        : '';
+      const statusCls = sc.hpo && sc.hpo.status_code === 'NR' ? 'tag-nr'
+        : sc.status_group === 'extant' ? 'tag-extant'
+        : sc.status_group === 'demolished' ? 'tag-demolished' : 'tag-unknown';
+      const geoBadge = sc.geo_precision === 'exact_hpo'
+        ? '<span class="tag tag-exact">Exact NC HPO Site</span>'
+        : sc.geo_precision === 'community_place'
+          ? '<span class="tag tag-approx">Community Approx.</span>'
+          : '<span class="tag tag-approx">County Approx.</span>';
+      const chBadge = sc.is_church_anchored
+        ? '<span class="tag" style="background:#f3e8ff; color:#6b21a8; border-color:#d8b4fe;">Church-Anchored</span>'
+        : '';
+      const locLine = sc.hpo && sc.hpo.location
+        ? `<div style="font-size:12px; color:var(--ink-muted); margin-bottom:6px;"><strong>Location:</strong> ${sc.hpo.location}${sc.hpo.township ? ' (' + sc.hpo.township + ' Twp.)' : ''}</div>`
+        : `<div style="font-size:11.5px; color:var(--ink-faint); margin-bottom:6px;">${sc.geo_note}</div>`;
+
+      let sacrificeHtml = '';
+      if (sc.black_contrib >= 400 && (sc.black_pct >= 25 || sc.black_exceeds_rosenwald)) {
+        const todayApprox = Math.round((sc.black_contrib * 18) / 100) * 100;
+        sacrificeHtml = `
+          <div class="pop-sacrifice">
+            <strong>Community Self-Taxation:</strong> Black residents raised <strong>${fmtUSD(sc.black_contrib)} (${sc.black_pct}%)</strong>—roughly <strong>~${fmtUSD(todayApprox)}</strong> in today’s purchasing power (est. 1920s CPI context), while already paying local taxes.
+          </div>`;
+      }
+
+      return `
+        ${thumbHtml}
+        <div class="pop-title">${sc.school_name}</div>
+        <div class="pop-sub">${sc.county} County · ${sc.budget_label} · ${sc.teacher_raw || '?'}-teacher ${sc.structure_type}</div>
+        <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:7px;">
+          <span class="tag ${statusCls}">${sc.status_label}</span>
+          ${geoBadge}
+          ${chBadge}
+        </div>
+        ${locLine}
+        <div class="funding-bar mini">
+          <div class="seg-black" style="width:${sc.black_pct}%"></div>
+          <div class="seg-rosenwald" style="width:${sc.rosenwald_pct}%"></div>
+          <div class="seg-public" style="width:${sc.public_pct}%"></div>
+          <div class="seg-white" style="width:${sc.white_pct}%"></div>
+        </div>
+        <div class="pop-grid">
+          <div><strong style="color:var(--black-community);">Black Comm.:</strong> ${fmtUSD(sc.black_contrib)} (${sc.black_pct}%)</div>
+          <div><strong style="color:var(--rosenwald);">Rosenwald:</strong> ${fmtUSD(sc.rosenwald_contrib)}</div>
+          <div><strong style="color:var(--public-funds);">Public Funds:</strong> ${fmtUSD(sc.public_contrib)}</div>
+          <div><strong>Total Cost:</strong> ${fmtUSD(sc.total_cost)}</div>
+        </div>
+        ${sacrificeHtml}
+        <div class="pop-actions">
+          <a class="btn btn-primary btn-sm" href="schools.html#${sc.id}">Open School File →</a>
+          <a class="btn btn-sm" href="${sc.fisk_url}" target="_blank" rel="noopener">Fisk Card ↗</a>
+        </div>
+      `;
+    }
+
+    function renderSchools() {
+      markerGroup.clearLayers();
+      markersById = {};
+      const q = els.search.value.trim().toLowerCase();
+      const county = els.county.value;
+      const status = els.status.value;
+      const struct = els.struct.value;
+      const size = els.size.value;
+      const includeApprox = els.includeApprox.checked;
+      const onlySacrifice = els.onlySacrifice.checked;
+      const onlyChurchSchools = els.onlyChurchSchools.checked;
+      const onlyBlackBeat = els.onlyBlackBeat.checked;
+      const onlyPhotos = els.onlyPhotos.checked;
+      const colorMode = els.colorMode.value;
+
+      let shown = 0, exactShown = 0, extantShown = 0;
+
+      for (const sc of allSchools) {
+        if (county && sc.county !== county) continue;
+        if (status === 'extant' && sc.status_group !== 'extant') continue;
+        if (status === 'nr' && !(sc.hpo && sc.hpo.status_code === 'NR')) continue;
+        if (status === 'demolished' && sc.status_group !== 'demolished') continue;
+        if (status === 'unknown' && sc.status_group !== 'unknown') continue;
+        if (struct !== 'all' && sc.structure_type !== struct) continue;
+        if (size === '1-2' && !((sc.teacher_num || 0) > 0 && sc.teacher_num <= 2)) continue;
+        if (size === '3-5' && !((sc.teacher_num || 0) >= 3 && sc.teacher_num <= 5)) continue;
+        if (size === '6+' && !((sc.teacher_num || 0) >= 6)) continue;
+        if (!includeApprox && sc.geo_precision !== 'exact_hpo') continue;
+        if (onlySacrifice && !(sc.black_pct >= 25 && sc.black_contrib >= 400)) continue;
+        if (onlyChurchSchools && !sc.is_church_anchored) continue;
+        if (onlyBlackBeat && !sc.black_exceeds_rosenwald) continue;
+        if (onlyPhotos && sc.photo_count === 0) continue;
+        if (q) {
+          const hay = `${sc.school_name} ${sc.county} ${sc.hpo ? sc.hpo.location + ' ' + sc.hpo.site_name + ' ' + sc.hpo.township : ''}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+
+        const isExact = sc.geo_precision === 'exact_hpo';
+        const color = getDotColor(sc, colorMode);
+        const radius = sc.hpo && sc.hpo.status_code === 'NR' ? 7 : (isExact ? 5.5 : 4.5);
+
+        const m = L.circleMarker([sc.lat, sc.lon], {
+          radius,
+          color: isExact ? '#ffffff' : color,
+          weight: isExact ? 1.4 : 1.7,
+          dashArray: isExact ? null : '2 2',
+          fillColor: isExact ? color : '#fffdf9',
+          fillOpacity: isExact ? 0.92 : 0.72
+        });
+        m.bindPopup(() => buildPopup(sc), { maxWidth: 315, autoPanPaddingTopLeft: L.point(20, 68), autoPanPaddingBottomRight: L.point(20, 24) });
+        m.addTo(markerGroup);
+        markersById[sc.id] = m;
+
+        shown++;
+        if (isExact) exactShown++;
+        if (sc.status_group === 'extant') extantShown++;
+      }
+
+      els.visibleCount.textContent = shown.toLocaleString();
+      els.visibleSub.textContent = `${exactShown} exact NC HPO sites · ${shown - exactShown} approx. · ${extantShown} standing`;
+      updateLegend();
+    }
+
+    function resetFilters(skipView = false) {
+      map.closePopup();
+      els.clusterMode.value = 'clusters_all';
+      els.search.value = '';
+      els.county.value = '';
+      els.status.value = 'all';
+      els.struct.value = 'all';
+      els.size.value = 'all';
+      els.colorMode.value = 'status';
+      els.choropleth.value = 'count';
+      els.includeApprox.checked = true;
+      els.onlySacrifice.checked = false;
+      els.onlyChurchSchools.checked = false;
+      els.onlyBlackBeat.checked = false;
+      els.onlyPhotos.checked = false;
+      els.lyrClusters.checked = true;
+      els.lyrAASurvey.checked = true;
+      els.lyrEducators.checked = true;
+      els.lyrChurches.checked = true;
+      els.lyrStories.checked = false;
+      els.lyrHOLC.checked = false;
+      els.lyrGreenBook.checked = false;
+      renderCounties();
+      renderSchools();
+      syncContextLayers();
+      if (!skipView) map.setView([35.55, -79.35], 7);
+    }
+
+    function zoomToCounty(cname) {
+      resetFilters(true);
+      els.county.value = cname;
+      els.clusterMode.value = 'both_all';
+      els.choropleth.value = 'none';
+      renderCounties();
+      renderSchools();
+      syncContextLayers();
+      if (countyLayer) {
+        countyLayer.eachLayer(lyr => {
+          if (lyr.feature.properties.county === cname) {
+            map.fitBounds(lyr.getBounds().pad(0.18), { animate: true });
+          }
+        });
+      }
+    }
+
+    function focusStory(storyId) {
+      const nb = neighborhoods.find(n => n.id === storyId);
+      if (!nb) return;
+      resetFilters(true);
+      els.choropleth.value = 'none';
+      els.lyrStories.checked = true;
+      els.lyrHOLC.checked = (nb.layers || []).includes('holc');
+      els.lyrGreenBook.checked = (nb.layers || []).includes('greenbook');
+      renderCounties();
+      renderSchools();
+      syncContextLayers();
+      map.setView([nb.lat, nb.lon], nb.zoom || 12);
+      if (storyMarkersById[nb.id]) storyMarkersById[nb.id].openPopup();
+    }
+
+    function focusCluster(clusterId) {
+      if (!discoveredData) return;
+      const cl = discoveredData.communities.find(c => c.id === clusterId);
+      if (!cl) return;
+      resetFilters(true);
+      els.clusterMode.value = 'both_all';
+      els.choropleth.value = 'none';
+      els.lyrClusters.checked = true;
+      els.lyrAASurvey.checked = true;
+      renderCounties();
+      renderSchools();
+      syncContextLayers();
+      map.setView([cl.lat, cl.lon], 12);
+      if (clusterCirclesById[cl.id]) clusterCirclesById[cl.id].openPopup();
+    }
+
+    // Preset buttons
+    document.getElementById('presetWilkes').addEventListener('click', () => zoomToCounty('Wilkes'));
+    document.getElementById('presetBurke').addEventListener('click', () => zoomToCounty('Burke'));
+    document.getElementById('presetBlueRidge').addEventListener('click', () => {
+      resetFilters();
+      els.clusterMode.value = 'both_all';
+      els.choropleth.value = 'none';
+      els.lyrClusters.checked = true;
+      els.lyrAASurvey.checked = true;
+      renderCounties();
+      renderSchools();
+      syncContextLayers();
+      map.setView([35.51, -81.95], 10);
+    });
+    document.getElementById('presetUnderDocClusters').addEventListener('click', () => {
+      resetFilters();
+      els.clusterMode.value = 'underdoc_clusters';
+      els.choropleth.value = 'none';
+      els.includeApprox.checked = false;
+      els.lyrClusters.checked = true;
+      els.lyrAASurvey.checked = true;
+      renderCounties();
+      renderSchools();
+      syncContextLayers();
+      map.setView([35.55, -79.5], 7);
+    });
+    document.getElementById('presetSingleBeacons').addEventListener('click', () => {
+      resetFilters();
+      els.clusterMode.value = 'beacons_underdoc';
+      els.choropleth.value = 'none';
+      els.includeApprox.checked = false;
+      els.lyrClusters.checked = true;
+      els.lyrAASurvey.checked = true;
+      renderCounties();
+      renderSchools();
+      syncContextLayers();
+      map.setView([35.65, -80.2], 7);
+    });
+    document.getElementById('presetSacrifice').addEventListener('click', () => {
+      resetFilters();
+      els.onlySacrifice.checked = true;
+      els.colorMode.value = 'funding';
+      els.choropleth.value = 'black_pct';
+      els.lyrClusters.checked = false;
+      els.lyrAASurvey.checked = false;
+      renderCounties();
+      renderSchools();
+      syncContextLayers();
+      map.setView([35.55, -79.35], 7);
+    });
+    document.getElementById('presetChurchSchools').addEventListener('click', () => {
+      resetFilters();
+      els.onlyChurchSchools.checked = true;
+      els.colorMode.value = 'funding';
+      els.choropleth.value = 'black_pct';
+      els.lyrClusters.checked = false;
+      els.lyrEducators.checked = false;
+      els.lyrChurches.checked = true;
+      els.lyrAASurvey.checked = true;
+      renderCounties();
+      renderSchools();
+      syncContextLayers();
+      map.setView([35.55, -79.35], 7);
+    });
+    document.getElementById('presetDurhamHOLC').addEventListener('click', () => {
+      resetFilters();
+      els.county.value = 'Durham';
+      els.choropleth.value = 'none';
+      els.lyrHOLC.checked = true;
+      els.lyrGreenBook.checked = true;
+      els.lyrStories.checked = true;
+      els.lyrClusters.checked = false;
+      renderCounties();
+      renderSchools();
+      syncContextLayers();
+      map.setView([36.002, -78.918], 13);
+    });
+    document.getElementById('presetReset').addEventListener('click', resetFilters);
+    document.getElementById('clearFiltersBtn').addEventListener('click', resetFilters);
+
+    // Filter listeners
+    ['search', 'county', 'colorMode', 'status', 'struct', 'size', 'includeApprox', 'onlySacrifice', 'onlyChurchSchools', 'onlyBlackBeat', 'onlyPhotos'].forEach(k => {
+      els[k].addEventListener('input', () => { renderSchools(); if (k === 'county') { renderCounties(); renderClusters(); } });
+      els[k].addEventListener('change', () => { renderSchools(); if (k === 'county') { renderCounties(); renderClusters(); } });
+    });
+    els.choropleth.addEventListener('change', renderCounties);
+    els.clusterMode.addEventListener('change', renderClusters);
+    ['lyrClusters', 'lyrAASurvey', 'lyrEducators', 'lyrChurches', 'lyrStories', 'lyrHOLC', 'lyrGreenBook'].forEach(k => {
+      els[k].addEventListener('change', syncContextLayers);
+    });
+
+    async function initMap() {
+      const [dataRes, geoRes, holcRes, gbRes, bmRes, aaRes, clRes, nbRes] = await Promise.all([
+        fetch('data/nc_rosenwald_schools.json'),
+        fetch('data/nc_counties_summary.geojson'),
+        fetch('data/nc_holc_redlining.geojson'),
+        fetch('data/nc_green_book.geojson'),
+        fetch('data/nc_black_markers.geojson'),
+        fetch('data/nc_aa_survey_sites.geojson'),
+        fetch('data/nc_discovered_communities.json'),
+        fetch('data/historic_neighborhoods.json')
+      ]);
+      const data = await dataRes.json();
+      countyGeoJSON = await geoRes.json();
+      holcGeoJSON = await holcRes.json();
+      greenBookGeoJSON = await gbRes.json();
+      blackMarkersGeoJSON = await bmRes.json();
+      aaSurveyGeoJSON = await aaRes.json();
+      discoveredData = await clRes.json();
+      neighborhoods = await nbRes.json();
+
+      allSchools = data.schools;
+      allSchools.forEach(sc => { schoolsById[sc.id] = sc; });
+      els.totalCount.textContent = allSchools.length.toLocaleString();
+
+      const activeCounties = data.counties.filter(c => c.count > 0).sort((a, b) => a.county.localeCompare(b.county));
+      activeCounties.forEach(c => {
+        countiesByName[c.county] = c;
+        const opt = document.createElement('option');
+        opt.value = c.county;
+        opt.textContent = `${c.county} (${c.count})`;
+        els.county.appendChild(opt);
+      });
+
+      renderCounties();
+      renderSchools();
+      syncContextLayers();
+
+      const hash = window.location.hash.replace(/^#/, '');
+      if (hash === 'view=sacrifice') {
+        document.getElementById('presetSacrifice').click();
+      } else if (hash === 'view=churches') {
+        document.getElementById('presetChurchSchools').click();
+      } else if (hash === 'view=educators') {
+        resetFilters();
+        els.lyrClusters.checked = false;
+        els.lyrAASurvey.checked = false;
+        els.lyrChurches.checked = false;
+        els.lyrEducators.checked = true;
+        syncContextLayers();
+      } else if (hash === 'view=discover') {
+        document.getElementById('presetUnderDocClusters').click();
+      } else if (hash === 'view=beacons') {
+        document.getElementById('presetSingleBeacons').click();
+      } else if (hash.startsWith('cluster=')) {
+        focusCluster(decodeURIComponent(hash.slice(8)));
+      } else if (hash.startsWith('story=')) {
+        focusStory(decodeURIComponent(hash.slice(6)));
+      } else if (hash.startsWith('county=')) {
+        const c = decodeURIComponent(hash.slice(7));
+        if (countiesByName[c]) zoomToCounty(c);
+      } else if (hash.startsWith('school=')) {
+        const sid = decodeURIComponent(hash.slice(7));
+        const sc = schoolsById[sid];
+        if (sc) {
+          map.setView([sc.lat, sc.lon], 13);
+          if (markersById[sid]) markersById[sid].openPopup();
+        }
+      }
+    }
+
+    initMap().catch(err => console.error('Map init error:', err));
+  </script>
+</body>
+</html>

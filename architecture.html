@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Rosenwald School Models &amp; Floor Plans — North Carolina Rosenwald Schools</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .arch-layout {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 24px;
+    }
+    .arch-sidebar {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .plan-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--paper);
+      border: 1.5px solid var(--rule-strong);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      cursor: pointer;
+      font-family: var(--sans);
+      color: var(--ink);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .plan-btn:hover { background: var(--paper-alt); border-color: var(--accent); }
+    .plan-btn.active {
+      background: #fdf6ec;
+      border-color: var(--accent);
+      box-shadow: inset 4px 0 0 var(--accent);
+    }
+    .plan-btn .pb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .plan-btn .pb-title { font-family: var(--serif); font-size: 16px; font-weight: 700; }
+    .plan-btn .pb-cnt {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #fbeae7;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .plan-btn .pb-sub { font-size: 12.2px; color: var(--ink-muted); margin-top: 3px; line-height: 1.4; }
+
+    .controls-box {
+      background: var(--paper-alt);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+      margin-top: 12px;
+    }
+    .controls-box h4 {
+      font-family: var(--sans);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin: 0 0 9px;
+    }
+    .toggle-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .ctrl-btn {
+      padding: 8px 10px;
+      font-size: 12.3px;
+      font-weight: 700;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      font-family: var(--sans);
+    }
+    .ctrl-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .slider-row {
+      margin-top: 8px;
+      font-size: 12.5px;
+    }
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .viewport-card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      background: linear-gradient(180deg, #cfe0ee 0%, #e9e4d7 68%, #d7d2c2 100%);
+    }
+    #scene3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #scene3d:active { cursor: grabbing; }
+    .vp-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 253, 249, 0.94);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      padding: 9px 13px;
+      max-width: 340px;
+      pointer-events: none;
+      box-shadow: var(--shadow);
+    }
+    .vp-hud-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+    .vp-hud-title { font-family: var(--serif); font-size: 18px; font-weight: 700; line-height: 1.2; }
+    .vp-hud-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+    .vp-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(31, 29, 26, 0.78);
+      color: #f7f4ec;
+      font-size: 11.8px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .vp-cams {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 6px;
+    }
+    .cam-btn {
+      background: rgba(255, 253, 249, 0.94);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .cam-btn:hover { background: var(--paper-alt); }
+
+    .plan-spec-bar {
+      padding: 16px 20px;
+      border-top: 1px solid var(--rule);
+      background: var(--paper);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .spec-cell span {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--ink-faint);
+    }
+    .spec-cell strong { font-size: 14px; color: var(--ink); }
+
+    .feature-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .feat-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+    }
+    .feat-card h4 { font-size: 15.5px; margin-bottom: 5px; }
+    .feat-card p { margin: 0; font-size: 13px; color: var(--ink-muted); line-height: 1.5; }
+
+    @media (max-width: 920px) {
+      .arch-layout { grid-template-columns: 1fr; }
+      .viewport-wrap { height: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="method-ribbon">
+    <span><strong>Architectural Reconstruction:</strong> Schematic 3D models based on the Julius Rosenwald Fund’s published <em>Community School Plans</em> (Bulletin No. 3, 1924, Robert R. Taylor &amp; Samuel L. Smith) paired with real North Carolina Fisk records.</span>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-kicker">North Carolina Digital History Archive · 1915–1932</span>
+        <span class="brand-title">North Carolina Rosenwald Schools</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="map.html">Statewide Map</a>
+        <a href="neighborhoods.html">Black Neighborhoods</a>
+        <a href="architecture.html" class="active">3D School Models</a>
+        <a href="schools.html">All 818 School Files</a>
+        <a href="funding.html">Funding &amp; Counties</a>
+        <a href="audit.html">Source Audit</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-wide">
+    <section class="hero" style="margin-bottom:22px; padding-bottom:20px;">
+      <div class="hero-kicker">Tuskegee &amp; Rosenwald Fund Community School Plans (1915–1932)</div>
+      <h1>Inside the Architecture of a Rosenwald School in 3D</h1>
+      <p class="hero-lead">
+        Rosenwald schools were not makeshift shacks—they were pioneering modern schoolhouses engineered by Tuskegee Institute’s chief architect <strong>Robert R. Taylor</strong> (the first African American MIT architecture graduate) and Rosenwald Fund director <strong>Samuel L. Smith</strong>. Switch between North Carolina’s four major building types below, <strong>lift the roof</strong> to inspect the interior floor plan, <strong>open the folding community-hall partition</strong>, and slide the sun across the sky to see why those huge banks of 9-over-9 windows mattered.
+      </p>
+    </section>
+
+    <div class="arch-layout">
+      <aside class="arch-sidebar">
+        <h3 style="font-size:18px; margin-bottom:10px;">Choose a Rosenwald Plan</h3>
+
+        <button class="plan-btn" data-plan="one" type="button">
+          <div class="pb-top">
+            <span class="pb-title">1-Teacher Rural School</span>
+            <span class="pb-cnt">130 in NC</span>
+          </div>
+          <div class="pb-sub">Plan No. 1 · Compact frame schoolhouse with 1 classroom, industrial room, dual cloakrooms &amp; 6-window daylight wall.</div>
+        </button>
+
+        <button class="plan-btn active" data-plan="two" type="button">
+          <div class="pb-top">
+            <span class="pb-title">2-Teacher School (Most Common)</span>
+            <span class="pb-cnt">284 in NC</span>
+          </div>
+          <div class="pb-sub">Plan No. 20 / 2-A · NC’s signature type (Russell, Allen Grove, Canetuck, Mars Hill). Two classrooms + folding community partition + industrial room.</div>
+        </button>
+
+        <button class="plan-btn" data-plan="four" type="button">
+          <div class="pb-top">
+            <span class="pb-title">4-Teacher Consolidated School</span>
+            <span class="pb-cnt">117 in NC</span>
+          </div>
+          <div class="pb-sub">Plan No. 4-A · Expanded frame community hub (Billingsville, Potecasi, Hickstown, Lyon Park) with 4 classrooms, industrial wing &amp; central vestibule.</div>
+        </button>
+
+        <button class="plan-btn" data-plan="six" type="button">
+          <div class="pb-top">
+            <span class="pb-title">6+ Teacher Brick Training / High</span>
+            <span class="pb-cnt">99 in NC</span>
+          </div>
+          <div class="pb-sub">Plan No. 6-A+ · Stately brick urban &amp; county training flagship (Lincoln Heights, W.B. Wicker, W.E.B. DuBois, J.C. Price) with central auditorium.</div>
+        </button>
+
+        <div class="controls-box">
+          <h4>Interactive 3D Controls</h4>
+          <div class="toggle-btn-row">
+            <button class="ctrl-btn" id="btnCutaway" type="button">Lift Roof (Floor Plan)</button>
+            <button class="ctrl-btn" id="btnPartition" type="button">Open Community Hall</button>
+          </div>
+          <div class="slider-row">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>Daylight Sun Study:</strong>
+              <span id="sunLabel" style="color:var(--accent); font-weight:700;">10:00 AM (Morning East Light)</span>
+            </div>
+            <input type="range" id="sunSlider" min="7.5" max="16.5" step="0.5" value="10" />
+          </div>
+          <p style="font-size:11.8px; color:var(--ink-faint); margin:8px 0 0; line-height:1.4;">
+            Drag the 3D view to rotate · Scroll to zoom · Right-drag to pan. Notice how the classroom desks face so sunlight streams across students’ <strong>left shoulders</strong>!
+          </p>
+        </div>
+      </aside>
+
+      <section class="viewport-card">
+        <div class="viewport-wrap">
+          <canvas id="scene3d"></canvas>
+          <div class="vp-hud">
+            <div class="vp-hud-kicker" id="hudKicker">Rosenwald Plan No. 20 / 2-A · 284 Built in NC</div>
+            <div class="vp-hud-title" id="hudTitle">Two-Teacher Community School</div>
+            <div class="vp-hud-sub" id="hudSub">Iconic rural frame plan · East–West daylight window banks · Folding community partition</div>
+          </div>
+          <div class="vp-cams">
+            <button class="cam-btn" id="camExterior" type="button">3/4 Exterior</button>
+            <button class="cam-btn" id="camPlan" type="button">Top Floor Plan</button>
+            <button class="cam-btn" id="camWindows" type="button">Daylight Wall</button>
+          </div>
+          <div class="vp-hint">Drag to orbit · Scroll to zoom · Click “Lift Roof” to see classrooms &amp; industrial room</div>
+        </div>
+
+        <div class="plan-spec-bar" id="specBar"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Why Every Architectural Detail Mattered in Rural Jim Crow North Carolina</h2>
+      <div class="feature-cards">
+        <div class="feat-card">
+          <h4>1. Huge 9-over-9 Daylight Window Banks</h4>
+          <p>Rural Black schools rarely had electricity in the 1920s. Rosenwald blueprints mandated tall, tightly grouped windows covering at least <strong>one-fifth of the floor area</strong>, oriented East or West so daylight fell over pupils’ left shoulders without glare.</p>
+        </div>
+        <div class="feat-card" style="border-left-color:var(--extant);">
+          <h4>2. Folding Partition = Nighttime Community Hall</h4>
+          <p>In 2- and 4-teacher schools, the wall between classrooms folded back on tracks—turning two schoolrooms into a single <strong>community auditorium</strong> for church rallies, PTA meetings, farm extension nights, and voter education.</p>
+        </div>
+        <div class="feat-card" style="border-left-color:var(--rosenwald);">
+          <h4>3. Dedicated Industrial &amp; Vocational Room</h4>
+          <p>Every plan included a bright Industrial Room with workbenches and tables for carpentry, sewing, canning, and home economics—reflecting Booker T. Washington’s and local Black parents’ insistence on both academic and practical skills.</p>
+        </div>
+        <div class="feat-card" style="border-left-color:var(--public-funds);">
+          <h4>4. Built with Black Timber, Cash &amp; Carpentry</h4>
+          <p>Fisk cards show communities donating 2-acre lots, sawing local pine, and framing these exact blueprints by hand. Simple clapboard exteriors painted white or warm cream with green/dark trim became proud landmarks of Black self-determination.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:10px;">
+        <div>
+          <h2 style="margin-bottom:3px;" id="examplesHeading">Real North Carolina Examples of This School Type</h2>
+          <p style="margin:0; font-size:13.5px; color:var(--ink-muted);" id="examplesSub">Original 1920s–1930s Fisk University archival photographs matching the currently selected 3D Rosenwald type. Click any school to inspect its full file.</p>
+        </div>
+        <a href="schools.html" class="btn btn-sm" id="examplesAllLink">Browse All Matching Schools →</a>
+      </div>
+      <div class="photo-strip" id="examplesStrip" style="margin-top:14px;">
+        <p style="color:var(--ink-faint);">Loading real North Carolina school records…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>North Carolina Rosenwald Schools (1915–1932)</strong>
+        <p>3D architectural reconstructions based on Julius Rosenwald Fund <em>Community School Plans</em> (Bulletin No. 3, 1924) paired with Fisk University &amp; NC HPO primary records.</p>
+      </div>
+      <div>
+        <p><a href="index.html">Overview</a> · <a href="map.html">Statewide Map</a> · <a href="neighborhoods.html">Black Neighborhoods</a> · <a href="schools.html">All 818 Files</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const fmtUSD = n => '$' + Number(n || 0).toLocaleString('en-US');
+
+    const PLANS = {
+      one: {
+        kicker: 'Rosenwald Plan No. 1 · 130 Built in North Carolina',
+        title: 'One-Teacher Community School',
+        sub: 'Compact rural wood-frame schoolhouse · 1 classroom + industrial room + twin cloakrooms',
+        dims: '32 ft × 28 ft (approx.)',
+        capacity: '~40–45 students',
+        avgCost: 'Typical NC cost: $1,200–$2,400',
+        blackShare: 'Rural Black families averaged ~21% of cost',
+        filterFn: s => s.teacher_num === 1 && s.structure_type === 'School',
+        highlightIds: [23306, 24344, 22925]
+      },
+      two: {
+        kicker: 'Rosenwald Plan No. 20 / 2-A · 284 Built in North Carolina (#1 Most Common)',
+        title: 'Two-Teacher Community School',
+        sub: 'Signature rural NC frame plan · 2 sunlit classrooms + folding community partition + industrial room',
+        dims: '56 ft × 30 ft (approx.)',
+        capacity: '~80–90 students',
+        avgCost: 'Typical NC cost: $2,500–$4,500',
+        blackShare: 'Russell, Allen Grove, Canetuck & Mars Hill (all NR!)',
+        filterFn: s => s.teacher_num === 2 && s.structure_type === 'School',
+        highlightIds: [23304, 23499, 24053, 23772, 22927]
+      },
+      four: {
+        kicker: 'Rosenwald Plan No. 4-A · 117 Built in North Carolina',
+        title: 'Four-Teacher Consolidated School',
+        sub: 'Expanded frame hub · 4 classrooms + industrial/home-ec wing + central entry vestibule',
+        dims: '78 ft × 46 ft (T / wide plan)',
+        capacity: '~160–180 students',
+        avgCost: 'Typical NC cost: $5,000–$9,500',
+        blackShare: 'Billingsville (NR), Potecasi (SL), Hickstown & Lyon Park',
+        filterFn: s => s.teacher_num === 4 && s.structure_type === 'School',
+        highlightIds: [23788, 23989, 23294, 23295, 23491]
+      },
+      six: {
+        kicker: 'Rosenwald Plan No. 6-A+ · 99 Built in North Carolina (6+ Teachers)',
+        title: 'Six+ Teacher Brick County Training / High School',
+        sub: 'Late-program masonry flagship · 6+ classrooms + central community auditorium + portico entrance',
+        dims: '112 ft × 54 ft (brick H / U plan)',
+        capacity: '~260–450+ students',
+        avgCost: 'Typical NC cost: $15,000–$50,000+',
+        blackShare: 'Lincoln Heights, W.B. Wicker, W.E.B. DuBois & J.C. Price',
+        filterFn: s => (s.teacher_num || 0) >= 6 && s.structure_type === 'School',
+        highlightIds: [23740, 24411, 24254, 23947]
+      }
+    };
+
+    // Three.js Scene Setup
+    const canvas = document.getElementById('scene3d');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xdfe8ef, 0.0085);
+
+    const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.2, 220);
+    camera.position.set(22, 15, 24);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI / 2 - 0.04;
+    controls.minDistance = 9;
+    controls.maxDistance = 68;
+    controls.target.set(0, 2.2, 0);
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xf6f9ff, 0x7b725e, 0.85);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff4dc, 1.8);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 90;
+    const dCam = 32;
+    sunLight.shadow.camera.left = -dCam;
+    sunLight.shadow.camera.right = dCam;
+    sunLight.shadow.camera.top = dCam;
+    sunLight.shadow.camera.bottom = -dCam;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    // Ground & Schoolyard
+    const groundGeo = new THREE.CircleGeometry(65, 64);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x7d8f62, roughness: 0.95 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Red-clay / gravel schoolyard path
+    const pathMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.2, 26),
+      new THREE.MeshStandardMaterial({ color: 0xc29b75, roughness: 0.96 })
+    );
+    pathMesh.rotation.x = -Math.PI / 2;
+    pathMesh.position.set(0, 0.02, 14);
+    pathMesh.receiveShadow = true;
+    scene.add(pathMesh);
+
+    // Simple procedural NC pines & oaks around yard perimeter
+    function makeTree(x, z, scale = 1, isPine = false) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18 * scale, 0.28 * scale, 2.8 * scale, 7),
+        new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 })
+      );
+      trunk.position.y = 1.4 * scale;
+      trunk.castShadow = true;
+      g.add(trunk);
+
+      if (isPine) {
+        for (let i = 0; i < 3; i++) {
+          const cone = new THREE.Mesh(
+            new THREE.ConeGeometry((1.8 - i * 0.35) * scale, 2.3 * scale, 8),
+            new THREE.MeshStandardMaterial({ color: 0x2d523a, roughness: 0.88 })
+          );
+          cone.position.y = (3.0 + i * 1.15) * scale;
+          cone.castShadow = true;
+          g.add(cone);
+        }
+      } else {
+        const crown = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(2.0 * scale, 1),
+          new THREE.MeshStandardMaterial({ color: 0x456b3c, roughness: 0.9 })
+        );
+        crown.position.y = 3.6 * scale;
+        crown.scale.set(1.15, 0.85, 1.05);
+        crown.castShadow = true;
+        g.add(crown);
+      }
+      g.position.set(x, 0, z);
+      scene.add(g);
+    }
+    [
+      [-16, -11, 1.2, true], [-20, -4, 1.05, false], [-18, 9, 0.95, true],
+      [17, -10, 1.15, false], [21, 2, 1.25, true], [16, 12, 1.0, false],
+      [-8, -16, 1.1, true], [7, -17, 1.2, false]
+    ].forEach(([x, z, s, p]) => makeTree(x, z, s, p));
+
+    // Flagpole in front yard
+    const poleGroup = new THREE.Group();
+    const pole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.06, 0.08, 7.5, 8),
+      new THREE.MeshStandardMaterial({ color: 0xebe8df, roughness: 0.4 })
+    );
+    pole.position.set(6.5, 3.75, 11.5);
+    pole.castShadow = true;
+    poleGroup.add(pole);
+    const flag = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, 0.85, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0x9b2c2c, roughness: 0.7 })
+    );
+    flag.position.set(7.25, 6.95, 11.5);
+    poleGroup.add(flag);
+    scene.add(poleGroup);
+
+    // Reusable Materials
+    const MAT = {
+      clapboard: new THREE.MeshStandardMaterial({ color: 0xf4efe4, roughness: 0.85 }),
+      brick:     new THREE.MeshStandardMaterial({ color: 0x8e3b2e, roughness: 0.88 }),
+      brickPier: new THREE.MeshStandardMaterial({ color: 0x7c3428, roughness: 0.9 }),
+      trim:      new THREE.MeshStandardMaterial({ color: 0x264638, roughness: 0.7 }),
+      trimCream: new THREE.MeshStandardMaterial({ color: 0xfaf7ef, roughness: 0.75 }),
+      roofMetal: new THREE.MeshStandardMaterial({ color: 0x4b555a, roughness: 0.65, metalness: 0.15 }),
+      roofBrick: new THREE.MeshStandardMaterial({ color: 0x3b3d40, roughness: 0.75 }),
+      floorWood: new THREE.MeshStandardMaterial({ color: 0xb98d5c, roughness: 0.82 }),
+      wallInt:   new THREE.MeshStandardMaterial({ color: 0xebe5d5, roughness: 0.9 }),
+      glass:     new THREE.MeshStandardMaterial({ color: 0x8cb8d8, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.62 }),
+      deskWood:  new THREE.MeshStandardMaterial({ color: 0x7a4e2b, roughness: 0.78 }),
+      chalk:     new THREE.MeshStandardMaterial({ color: 0x222926, roughness: 0.9 }),
+      iron:      new THREE.MeshStandardMaterial({ color: 0x232325, roughness: 0.55, metalness: 0.5 }),
+      partition: new THREE.MeshStandardMaterial({ color: 0x9b6b3e, roughness: 0.78 })
+    };
+
+    // Helper to build an iconic 9-over-9 tall Rosenwald window unit
+    function createWindowUnit(w = 1.05, h = 2.45, trimMat = MAT.trim) {
+      const g = new THREE.Group();
+      // Outer sash frame
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, h + 0.14, 0.16), trimMat);
+      g.add(frame);
+      // Glass pane
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(w - 0.06, h - 0.06, 0.18), MAT.glass);
+      g.add(glass);
+      // Horizontal meeting rail & muntins (9-over-9 feel)
+      [-0.75, -0.35, 0, 0.35, 0.75].forEach(ry => {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(w, ry === 0 ? 0.07 : 0.03, 0.21), MAT.trimCream);
+        bar.position.y = ry * (h / 2.4);
+        g.add(bar);
+      });
+      [-0.28, 0.28].forEach(rx => {
+        const vbar = new THREE.Mesh(new THREE.BoxGeometry(0.03, h, 0.21), MAT.trimCream);
+        vbar.position.x = rx * w;
+        g.add(vbar);
+      });
+      return g;
+    }
+
+    // Helper: bank of tightly grouped Rosenwald windows along a wall
+    function addWindowBank(parent, count, cx, cy, cz, rotY = 0, trimMat = MAT.trim) {
+      const spacing = 1.18;
+      const start = -((count - 1) * spacing) / 2;
+      for (let i = 0; i < count; i++) {
+        const win = createWindowUnit(1.06, 2.45, trimMat);
+        if (rotY === 0) {
+          win.position.set(cx + start + i * spacing, cy, cz);
+        } else {
+          win.position.set(cx, cy, cz + start + i * spacing);
+          win.rotation.y = rotY;
+        }
+        parent.add(win);
+      }
+    }
+
+    // Helper: classroom interior (desks facing chalkboard so window light hits left shoulder, stove)
+    function addClassroomFurniture(parent, cx, cz, width, depth, faceDir = -1) {
+      // Chalkboard on front wall
+      const board = new THREE.Mesh(new THREE.BoxGeometry(Math.min(width - 1.5, 4.4), 1.35, 0.08), MAT.chalk);
+      board.position.set(cx, 2.15, cz + faceDir * (depth / 2 - 0.15));
+      parent.add(board);
+
+      // Teacher's desk
+      const tDesk = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.75, 0.8), MAT.deskWood);
+      tDesk.position.set(cx, 0.95, cz + faceDir * (depth / 2 - 1.4));
+      tDesk.castShadow = true;
+      parent.add(tDesk);
+
+      // Rows of student desks
+      const cols = Math.max(2, Math.floor((width - 2.0) / 1.45));
+      const rows = Math.max(2, Math.floor((depth - 3.6) / 1.45));
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const dx = cx - ((cols - 1) * 1.35) / 2 + c * 1.35;
+          const dz = cz - faceDir * (-0.4 + r * 1.35);
+          const desk = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.62, 0.55), MAT.deskWood);
+          desk.position.set(dx, 0.88, dz);
+          desk.castShadow = true;
+          parent.add(desk);
+        }
+      }
+
+      // Potbelly coal/wood stove in corner
+      const stove = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 1.05, 10), MAT.iron);
+      stove.position.set(cx + width / 2 - 0.85, 1.1, cz + faceDir * (depth / 2 - 1.1));
+      parent.add(stove);
+      const flue = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2.3, 8), MAT.iron);
+      flue.position.set(cx + width / 2 - 0.85, 2.6, cz + faceDir * (depth / 2 - 1.1));
+      parent.add(flue);
+    }
+
+    // Helper: Industrial / Vocational Room workbenches
+    function addIndustrialRoom(parent, cx, cz, width, depth) {
+      for (let i = -1; i <= 1; i += 2) {
+        const bench = new THREE.Mesh(new THREE.BoxGeometry(Math.min(width - 1.4, 2.8), 0.78, 0.95), MAT.deskWood);
+        bench.position.set(cx, 0.96, cz + i * (depth * 0.22));
+        bench.castShadow = true;
+        parent.add(bench);
+      }
+    }
+
+    // Helper: Brick foundation + wooden floor deck
+    function addDeck(parent, W, D, isBrick = false) {
+      const fnd = new THREE.Mesh(new THREE.BoxGeometry(W + 0.2, 0.6, D + 0.2), MAT.brickPier);
+      fnd.position.y = 0.3;
+      fnd.receiveShadow = true;
+      fnd.castShadow = true;
+      parent.add(fnd);
+
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(W - 0.1, 0.12, D - 0.1), MAT.floorWood);
+      floor.position.y = 0.62;
+      floor.receiveShadow = true;
+      parent.add(floor);
+    }
+
+    // Helper: 4 exterior walls (hollow interior so cutaway works cleanly!)
+    function addExteriorWalls(parent, W, D, H, wallMat) {
+      const t = 0.24;
+      const front = new THREE.Mesh(new THREE.BoxGeometry(W, H, t), wallMat);
+      front.position.set(0, 0.6 + H / 2, D / 2 - t / 2);
+      front.castShadow = true; front.receiveShadow = true;
+
+      const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, t), wallMat);
+      back.position.set(0, 0.6 + H / 2, -D / 2 + t / 2);
+      back.castShadow = true; back.receiveShadow = true;
+
+      const left = new THREE.Mesh(new THREE.BoxGeometry(t, H, D), wallMat);
+      left.position.set(-W / 2 + t / 2, 0.6 + H / 2, 0);
+      left.castShadow = true; left.receiveShadow = true;
+
+      const right = new THREE.Mesh(new THREE.BoxGeometry(t, H, D), wallMat);
+      right.position.set(W / 2 - t / 2, 0.6 + H / 2, 0);
+      right.castShadow = true; right.receiveShadow = true;
+
+      parent.add(front, back, left, right);
+    }
+
+    // Helper: Hipped / pitched roof using a 4-sided pyramid/ridge
+    function makeHipRoof(W, D, ridgeH, roofMat) {
+      const g = new THREE.Group();
+      const over = 0.85;
+      const rw = W + over * 2;
+      const rd = D + over * 2;
+      const ridgeLen = Math.max(0.5, rw - rd * 0.72);
+      // Build clean extruded hip geometry
+      const hw = rw / 2, hd = rd / 2, hr = ridgeLen / 2;
+      const verts = new Float32Array([
+        // Front slope
+        -hw, 0, hd,   hw, 0, hd,   hr, ridgeH, 0,
+        -hw, 0, hd,   hr, ridgeH, 0,  -hr, ridgeH, 0,
+        // Back slope
+         hw, 0, -hd, -hw, 0, -hd, -hr, ridgeH, 0,
+         hw, 0, -hd, -hr, ridgeH, 0,   hr, ridgeH, 0,
+        // Left hip
+        -hw, 0, -hd, -hw, 0, hd,  -hr, ridgeH, 0,
+        // Right hip
+         hw, 0, hd,   hw, 0, -hd,  hr, ridgeH, 0,
+        // Bottom soffit
+        -hw, 0, -hd,  hw, 0, -hd,  hw, 0, hd,
+        -hw, 0, -hd,  hw, 0, hd,  -hw, 0, hd,
+      ]);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, roofMat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      g.add(mesh);
+      return g;
+    }
+
+    // Helper: Entrance Porch + Steps + Double Doors
+    function addEntrancePorch(parent, cx, cz, width = 3.8, depth = 2.0, isBrick = false) {
+      const g = new THREE.Group();
+      const porchDeck = new THREE.Mesh(new THREE.BoxGeometry(width, 0.58, depth), MAT.brickPier);
+      porchDeck.position.set(cx, 0.29, cz + depth / 2);
+      porchDeck.castShadow = true; porchDeck.receiveShadow = true;
+      g.add(porchDeck);
+
+      // Steps
+      for (let i = 0; i < 3; i++) {
+        const step = new THREE.Mesh(new THREE.BoxGeometry(width * 0.72, 0.18, 0.42), MAT.floorWood);
+        step.position.set(cx, 0.09 + (2 - i) * 0.18, cz + depth + 0.22 + i * 0.36);
+        g.add(step);
+      }
+
+      // Porch columns
+      const colMat = isBrick ? MAT.trimCream : MAT.clapboard;
+      [-width / 2 + 0.22, width / 2 - 0.22].forEach(ox => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.5, 0.24), colMat);
+        col.position.set(cx + ox, 2.32, cz + depth - 0.22);
+        col.castShadow = true;
+        g.add(col);
+      });
+
+      // Double entry door
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.75, 2.35, 0.16), MAT.trim);
+      door.position.set(cx, 1.8, cz + 0.02);
+      g.add(door);
+      const transom = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.45, 0.17), MAT.glass);
+      transom.position.set(cx, 3.22, cz + 0.02);
+      g.add(transom);
+
+      // Porch pediment roof (put inside roofGroup if cutaway, or own group)
+      parent.add(g);
+
+      const porchRoof = makeHipRoof(width + 0.3, depth + 0.5, 1.15, isBrick ? MAT.roofBrick : MAT.roofMetal);
+      porchRoof.position.set(cx, 4.05, cz + depth / 2);
+      return porchRoof;
+    }
+
+    // Active building state
+    let buildingRoot = new THREE.Group();
+    let roofGroup = new THREE.Group();
+    let partitionMeshes = [];
+    let currentPlan = 'two';
+    let isCutaway = false;
+    let isPartitionOpen = false;
+    scene.add(buildingRoot);
+
+    function buildModel(planKey) {
+      scene.remove(buildingRoot);
+      buildingRoot = new THREE.Group();
+      roofGroup = new THREE.Group();
+      partitionMeshes = [];
+
+      const H = 3.85;
+
+      if (planKey === 'one') {
+        // PLAN NO. 1: One-Teacher Rural School (10.5 x 8.5 units)
+        const W = 10.6, D = 8.4;
+        addDeck(buildingRoot, W, D);
+        addExteriorWalls(buildingRoot, W, D, H, MAT.clapboard);
+
+        // Tall 6-window daylight bank along the East/Front-Right classroom wall
+        addWindowBank(buildingRoot, 5, -1.2, 2.45, D / 2 + 0.04, 0);
+        addWindowBank(buildingRoot, 2, W / 2 + 0.04, 2.45, -1.4, Math.PI / 2);
+
+        // Interior partition separating main classroom from industrial room & cloakrooms
+        const div = new THREE.Mesh(new THREE.BoxGeometry(0.16, H - 0.1, D - 0.4), MAT.wallInt);
+        div.position.set(2.2, 0.6 + H / 2, 0);
+        buildingRoot.add(div);
+
+        // Cloakroom wall
+        const clk = new THREE.Mesh(new THREE.BoxGeometry(3.0, H - 0.1, 0.16), MAT.wallInt);
+        clk.position.set(3.7, 0.6 + H / 2, 1.3);
+        buildingRoot.add(clk);
+
+        addClassroomFurniture(buildingRoot, -1.5, 0, 7.2, 7.6, -1);
+        addIndustrialRoom(buildingRoot, 3.7, -1.4, 2.8, 4.4);
+
+        const porchRoof = addEntrancePorch(buildingRoot, 3.6, D / 2, 3.0, 1.7);
+        roofGroup.add(porchRoof);
+
+        const roof = makeHipRoof(W, D, 2.6, MAT.roofMetal);
+        roof.position.y = 0.6 + H;
+        roofGroup.add(roof);
+
+        const chim = new THREE.Mesh(new THREE.BoxGeometry(0.75, 2.8, 0.75), MAT.brickPier);
+        chim.position.set(1.5, 0.6 + H + 1.2, -2.5);
+        roofGroup.add(chim);
+
+      } else if (planKey === 'two') {
+        // PLAN NO. 20 / 2-A: Two-Teacher Community School (17.5 x 9.6 units)
+        const W = 17.6, D = 9.6;
+        addDeck(buildingRoot, W, D);
+        addExteriorWalls(buildingRoot, W, D, H, MAT.clapboard);
+
+        // Iconic twin 5-window banks along front/rear daylight walls
+        addWindowBank(buildingRoot, 5, -4.4, 2.45, -D / 2 - 0.04, 0);
+        addWindowBank(buildingRoot, 5, 4.4, 2.45, -D / 2 - 0.04, 0);
+        addWindowBank(buildingRoot, 3, -5.2, 2.45, D / 2 + 0.04, 0);
+        addWindowBank(buildingRoot, 3, 5.2, 2.45, D / 2 + 0.04, 0);
+        addWindowBank(buildingRoot, 3, -W / 2 - 0.04, 2.45, 0, Math.PI / 2);
+        addWindowBank(buildingRoot, 3, W / 2 + 0.04, 2.45, 0, Math.PI / 2);
+
+        // Folding Community-Hall Partition between Classroom 1 & Classroom 2!
+        const foldWall = new THREE.Mesh(new THREE.BoxGeometry(0.18, H - 0.15, 6.2), MAT.partition);
+        foldWall.position.set(0, 0.6 + H / 2, -1.5);
+        foldWall.userData.closedZ = -1.5;
+        foldWall.userData.openZ = -4.2;
+        foldWall.userData.closedScaleZ = 1.0;
+        foldWall.userData.openScaleZ = 0.14;
+        buildingRoot.add(foldWall);
+        partitionMeshes.push(foldWall);
+
+        // Front vestibule + twin cloakrooms + central industrial room partition
+        const hallWall = new THREE.Mesh(new THREE.BoxGeometry(W - 0.5, H - 0.1, 0.16), MAT.wallInt);
+        hallWall.position.set(0, 0.6 + H / 2, 1.65);
+        buildingRoot.add(hallWall);
+
+        [-3.0, 3.0].forEach(wx => {
+          const cw = new THREE.Mesh(new THREE.BoxGeometry(0.16, H - 0.1, 3.0), MAT.wallInt);
+          cw.position.set(wx, 0.6 + H / 2, 3.2);
+          buildingRoot.add(cw);
+        });
+
+        // Two bright classrooms + central industrial room
+        addClassroomFurniture(buildingRoot, -4.4, -1.5, 8.2, 6.0, -1);
+        addClassroomFurniture(buildingRoot, 4.4, -1.5, 8.2, 6.0, -1);
+        addIndustrialRoom(buildingRoot, 0, 3.1, 5.4, 2.8);
+
+        const porchRoof = addEntrancePorch(buildingRoot, 0, D / 2, 4.4, 2.1);
+        roofGroup.add(porchRoof);
+
+        const roof = makeHipRoof(W, D, 3.1, MAT.roofMetal);
+        roof.position.y = 0.6 + H;
+        roofGroup.add(roof);
+
+        [-4.2, 4.2].forEach(cx => {
+          const chim = new THREE.Mesh(new THREE.BoxGeometry(0.8, 3.0, 0.8), MAT.brickPier);
+          chim.position.set(cx, 0.6 + H + 1.4, -2.2);
+          roofGroup.add(chim);
+        });
+
+      } else if (planKey === 'four') {
+        // PLAN NO. 4-A: Four-Teacher Consolidated School (23 x 12.6 units)
+        const W = 23.0, D = 12.6;
+        addDeck(buildingRoot, W, D);
+        addExteriorWalls(buildingRoot, W, D, H, MAT.clapboard);
+
+        // Massive daylight window banks on both wings
+        addWindowBank(buildingRoot, 6, -6.2, 2.45, -D / 2 - 0.04, 0);
+        addWindowBank(buildingRoot, 6, 6.2, 2.45, -D / 2 - 0.04, 0);
+        addWindowBank(buildingRoot, 5, -6.8, 2.45, D / 2 + 0.04, 0);
+        addWindowBank(buildingRoot, 5, 6.8, 2.45, D / 2 + 0.04, 0);
+        addWindowBank(buildingRoot, 4, -W / 2 - 0.04, 2.45, 0, Math.PI / 2);
+        addWindowBank(buildingRoot, 4, W / 2 + 0.04, 2.45, 0, Math.PI / 2);
+
+        // Central hall corridor & 4 classroom divisions
+        [-2.4, 2.4].forEach(wx => {
+          const cw = new THREE.Mesh(new THREE.BoxGeometry(0.16, H - 0.1, D - 0.4), MAT.wallInt);
+          cw.position.set(wx, 0.6 + H / 2, 0);
+          buildingRoot.add(cw);
+        });
+        // Two folding partitions splitting front & back pairs of classrooms!
+        [-6.9, 6.9].forEach(px => {
+          const fw = new THREE.Mesh(new THREE.BoxGeometry(8.8, H - 0.15, 0.18), MAT.partition);
+          fw.position.set(px, 0.6 + H / 2, 0);
+          fw.userData.isHorizontal = true;
+          fw.userData.closedX = px;
+          fw.userData.openX = px > 0 ? 10.6 : -10.6;
+          fw.userData.closedScaleX = 1.0;
+          fw.userData.openScaleX = 0.12;
+          buildingRoot.add(fw);
+          partitionMeshes.push(fw);
+        });
+
+        addClassroomFurniture(buildingRoot, -6.9, -3.1, 8.4, 5.8, -1);
+        addClassroomFurniture(buildingRoot, -6.9, 3.1, 8.4, 5.8, 1);
+        addClassroomFurniture(buildingRoot, 6.9, -3.1, 8.4, 5.8, -1);
+        addClassroomFurniture(buildingRoot, 6.9, 3.1, 8.4, 5.8, 1);
+        addIndustrialRoom(buildingRoot, 0, -2.5, 4.2, 6.5);
+
+        const porchRoof = addEntrancePorch(buildingRoot, 0, D / 2, 5.2, 2.3);
+        roofGroup.add(porchRoof);
+
+        const roof = makeHipRoof(W, D, 3.7, MAT.roofMetal);
+        roof.position.y = 0.6 + H;
+        roofGroup.add(roof);
+
+        [-6.5, 6.5].forEach(cx => {
+          const chim = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.4, 0.9), MAT.brickPier);
+          chim.position.set(cx, 0.6 + H + 1.6, 0);
+          roofGroup.add(chim);
+        });
+
+      } else {
+        // PLAN NO. 6-A+: Brick County Training / Urban High School (28 x 14.5 units)
+        const W = 28.0, D = 14.4, Hb = 4.4;
+        addDeck(buildingRoot, W, D, true);
+        addExteriorWalls(buildingRoot, W, D, Hb, MAT.brick);
+
+        // Cream stone cornice band
+        const cornice = new THREE.Mesh(new THREE.BoxGeometry(W + 0.35, 0.35, D + 0.35), MAT.trimCream);
+        cornice.position.y = 0.6 + Hb;
+        roofGroup.add(cornice);
+
+        // Tall monumental classroom window walls (white/cream trim on brick)
+        addWindowBank(buildingRoot, 6, -9.2, 2.7, D / 2 + 0.04, 0, MAT.trimCream);
+        addWindowBank(buildingRoot, 6, 9.2, 2.7, D / 2 + 0.04, 0, MAT.trimCream);
+        addWindowBank(buildingRoot, 6, -9.2, 2.7, -D / 2 - 0.04, 0, MAT.trimCream);
+        addWindowBank(buildingRoot, 6, 9.2, 2.7, -D / 2 - 0.04, 0, MAT.trimCream);
+        addWindowBank(buildingRoot, 5, 0, 2.7, -D / 2 - 0.04, 0, MAT.trimCream);
+        addWindowBank(buildingRoot, 4, -W / 2 - 0.04, 2.7, 0, Math.PI / 2, MAT.trimCream);
+        addWindowBank(buildingRoot, 4, W / 2 + 0.04, 2.7, 0, Math.PI / 2, MAT.trimCream);
+
+        // Interior wings: 6 classrooms flanking a central auditorium!
+        [-5.2, 5.2].forEach(wx => {
+          const cw = new THREE.Mesh(new THREE.BoxGeometry(0.2, Hb - 0.1, D - 0.5), MAT.wallInt);
+          cw.position.set(wx, 0.6 + Hb / 2, 0);
+          buildingRoot.add(cw);
+        });
+        [-9.5, 9.5].forEach(px => {
+          const fw = new THREE.Mesh(new THREE.BoxGeometry(8.5, Hb - 0.15, 0.18), MAT.partition);
+          fw.position.set(px, 0.6 + Hb / 2, 0);
+          fw.userData.isHorizontal = true;
+          fw.userData.closedX = px;
+          fw.userData.openX = px > 0 ? 13.0 : -13.0;
+          fw.userData.closedScaleX = 1.0;
+          fw.userData.openScaleX = 0.12;
+          buildingRoot.add(fw);
+          partitionMeshes.push(fw);
+        });
+
+        // 4 outer classrooms + central auditorium stage & seating
+        addClassroomFurniture(buildingRoot, -9.5, -3.5, 8.0, 6.4, -1);
+        addClassroomFurniture(buildingRoot, -9.5, 3.5, 8.0, 6.4, 1);
+        addClassroomFurniture(buildingRoot, 9.5, -3.5, 8.0, 6.4, -1);
+        addClassroomFurniture(buildingRoot, 9.5, 3.5, 8.0, 6.4, 1);
+
+        // Auditorium raised stage & rows of benches in center
+        const stage = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.65, 3.0), MAT.deskWood);
+        stage.position.set(0, 0.95, -5.0);
+        buildingRoot.add(stage);
+        for (let r = 0; r < 5; r++) {
+          const bench = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.52, 0.5), MAT.deskWood);
+          bench.position.set(0, 0.86, -1.8 + r * 1.45);
+          buildingRoot.add(bench);
+        }
+
+        const porchRoof = addEntrancePorch(buildingRoot, 0, D / 2, 6.6, 2.5, true);
+        porchRoof.position.y = 4.65;
+        roofGroup.add(porchRoof);
+
+        const roof = makeHipRoof(W, D, 4.1, MAT.roofBrick);
+        roof.position.y = 0.6 + Hb + 0.15;
+        roofGroup.add(roof);
+
+        // Brick furnace smokestack
+        const stack = new THREE.Mesh(new THREE.BoxGeometry(1.1, 4.6, 1.1), MAT.brickPier);
+        stack.position.set(-4.4, 0.6 + Hb + 2.2, -5.2);
+        roofGroup.add(stack);
+      }
+
+      buildingRoot.add(roofGroup);
+      scene.add(buildingRoot);
+      applyCutawayState();
+      applyPartitionState();
+      updatePlanUI(planKey);
+    }
+
+    function applyCutawayState() {
+      roofGroup.visible = !isCutaway;
+      document.getElementById('btnCutaway').classList.toggle('active', isCutaway);
+      document.getElementById('btnCutaway').textContent = isCutaway ? 'Restore Roof' : 'Lift Roof (Floor Plan)';
+    }
+
+    function applyPartitionState() {
+      partitionMeshes.forEach(m => {
+        if (m.userData.isHorizontal) {
+          m.scale.x = isPartitionOpen ? m.userData.openScaleX : m.userData.closedScaleX;
+          m.position.x = isPartitionOpen ? m.userData.openX : m.userData.closedX;
+        } else {
+          m.scale.z = isPartitionOpen ? m.userData.openScaleZ : m.userData.closedScaleZ;
+          m.position.z = isPartitionOpen ? m.userData.openZ : m.userData.closedZ;
+        }
+      });
+      document.getElementById('btnPartition').classList.toggle('active', isPartitionOpen);
+      document.getElementById('btnPartition').textContent = isPartitionOpen ? 'Close Classrooms' : 'Open Community Hall';
+    }
+
+    function updateSun(hour) {
+      const t = (hour - 6) / 12; // 0 at 6am, 0.5 at noon, 1 at 6pm
+      const angle = t * Math.PI;
+      const radius = 34;
+      sunLight.position.set(
+        -Math.cos(angle) * radius,
+        Math.max(4.5, Math.sin(angle) * radius),
+        14 - Math.sin(angle) * 6
+      );
+      const hInt = Math.floor(hour);
+      const mins = (hour % 1) === 0.5 ? '30' : '00';
+      const ampm = hInt >= 12 ? 'PM' : 'AM';
+      const h12 = hInt > 12 ? hInt - 12 : hInt;
+      const desc = hour < 11 ? 'Morning East Light' : (hour <= 13.5 ? 'Midday Sun' : 'Afternoon West Light');
+      document.getElementById('sunLabel').textContent = `${h12}:${mins} ${ampm} (${desc})`;
+    }
+
+    let allSchools = [];
+
+    function updatePlanUI(planKey) {
+      const cfg = PLANS[planKey];
+      document.getElementById('hudKicker').textContent = cfg.kicker;
+      document.getElementById('hudTitle').textContent = cfg.title;
+      document.getElementById('hudSub').textContent = cfg.sub;
+      document.getElementById('specBar').innerHTML = `
+        <div class="spec-cell"><span>Typical Footprint</span><strong>${cfg.dims}</strong></div>
+        <div class="spec-cell"><span>Student Capacity</span><strong>${cfg.capacity}</strong></div>
+        <div class="spec-cell"><span>1920s NC Build Cost</span><strong>${cfg.avgCost}</strong></div>
+        <div class="spec-cell"><span>Notable NC Examples</span><strong>${cfg.blackShare}</strong></div>
+      `;
+      document.querySelectorAll('.plan-btn').forEach(b => b.classList.toggle('active', b.dataset.plan === planKey));
+      renderRealExamples(planKey);
+    }
+
+    function renderRealExamples(planKey) {
+      if (!allSchools.length) return;
+      const cfg = PLANS[planKey];
+      const matches = allSchools.filter(cfg.filterFn);
+      const withPhotos = matches.filter(s => s.photos && s.photos.length > 0 && s.photos[0].thumb);
+
+      const priority = new Set(cfg.highlightIds || []);
+      const ordered = [
+        ...withPhotos.filter(s => priority.has(s.fisk_id)),
+        ...withPhotos.filter(s => s.hpo && s.hpo.status_code === 'NR' && !priority.has(s.fisk_id)),
+        ...withPhotos.filter(s => !(s.hpo && s.hpo.status_code === 'NR') && !priority.has(s.fisk_id))
+      ].slice(0, 6);
+
+      document.getElementById('examplesHeading').textContent = `Real North Carolina ${cfg.title}s (${matches.length} Fisk Cards)`;
+      document.getElementById('examplesStrip').innerHTML = ordered.map(sc => `
+        <a class="photo-card" href="schools.html#${sc.id}">
+          <img src="${sc.photos[0].thumb}" alt="Archival photograph of ${sc.school_name} in ${sc.county} County" loading="lazy" />
+          <div class="photo-cap">
+            <strong>${sc.school_name}</strong>
+            <span>${sc.county} Co. · ${sc.budget_label} · ${sc.teacher_raw}-teacher</span>
+            <div style="font-size:11.5px; color:var(--ink-muted); margin-top:2px;">Black: ${fmtUSD(sc.black_contrib)} (${sc.black_pct}%) · Total: ${fmtUSD(sc.total_cost)}</div>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    // Event bindings
+    document.querySelectorAll('.plan-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentPlan = btn.dataset.plan;
+        buildModel(currentPlan);
+      });
+    });
+
+    document.getElementById('btnCutaway').addEventListener('click', () => {
+      isCutaway = !isCutaway;
+      applyCutawayState();
+    });
+
+    document.getElementById('btnPartition').addEventListener('click', () => {
+      isPartitionOpen = !isPartitionOpen;
+      if (!isCutaway && isPartitionOpen) {
+        isCutaway = true;
+        applyCutawayState();
+      }
+      applyPartitionState();
+    });
+
+    document.getElementById('sunSlider').addEventListener('input', e => updateSun(parseFloat(e.target.value)));
+
+    document.getElementById('camExterior').addEventListener('click', () => {
+      isCutaway = false;
+      applyCutawayState();
+      camera.position.set(22, 14, 24);
+      controls.target.set(0, 2.2, 0);
+    });
+    document.getElementById('camPlan').addEventListener('click', () => {
+      isCutaway = true;
+      applyCutawayState();
+      camera.position.set(0, 28, 8);
+      controls.target.set(0, 0.5, 0);
+    });
+    document.getElementById('camWindows').addEventListener('click', () => {
+      camera.position.set(-16, 6.5, -18);
+      controls.target.set(0, 2.5, 0);
+    });
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      renderer.setSize(rect.width, rect.height, false);
+      camera.aspect = rect.width / Math.max(rect.height, 1);
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // Initialize
+    resize();
+    updateSun(10);
+    buildModel('two');
+    animate();
+
+    fetch('data/nc_rosenwald_schools.json')
+      .then(r => r.json())
+      .then(d => {
+        allSchools = d.schools || [];
+        renderRealExamples(currentPlan);
+      })
+      .catch(err => console.error('Failed to load NC schools for 3D examples:', err));
+  </script>
+</body>
+</html>

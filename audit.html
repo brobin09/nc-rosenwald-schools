@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Source Audit &amp; Open Data — North Carolina Rosenwald Schools (1915–1932)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="method-ribbon">
+    <span><strong>Source-Centered Distant Reading:</strong> Every coordinate, dollar figure, photograph, and surviving-status label traces to a named public archival record.</span>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-kicker">North Carolina Digital History Archive · 1915–1932</span>
+        <span class="brand-title">North Carolina Rosenwald Schools</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="map.html">Statewide Map</a>
+        <a href="neighborhoods.html">Black Neighborhoods</a>
+        <a href="architecture.html">3D School Models</a>
+        <a href="schools.html">All 818 School Files</a>
+        <a href="funding.html">Funding &amp; Counties</a>
+        <a href="audit.html" class="active">Source Audit</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="margin-bottom:24px;">
+      <div class="hero-kicker">Methodology, Precision &amp; Open Data</div>
+      <h1>Source Audit &amp; Known Limitations</h1>
+      <p class="hero-lead">
+        This project was assembled directly from public primary-source APIs and state historic preservation GIS data. No coordinates, dollar amounts, or surviving-status claims were invented. Below is a full accounting of what was harvested, how records were linked, and where human archival verification is still needed.
+      </p>
+      <div class="hero-actions">
+        <a href="nc_rosenwald_schools.csv" class="btn btn-primary" download>Download Complete CSV (818 rows)</a>
+        <a href="data/nc_rosenwald_schools.json" class="btn" download>Download Full JSON Dataset</a>
+        <a href="data/nc_counties_summary.geojson" class="btn" download>Download NC Counties GeoJSON</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Primary Sources Harvested</h2>
+      <ul style="padding-left:20px; line-height:1.7;">
+        <li>
+          <strong>Fisk University — John Hope and Aurelia E. Franklin Library, Julius Rosenwald Fund Collection</strong>
+          (<a href="https://rosenwald.fisk.edu/" target="_blank" rel="noopener">rosenwald.fisk.edu</a>, Omeka S API):
+          <strong>1,716 North Carolina items</strong> harvested in full—comprising <strong>818 School/Structure Cards</strong> (<code>fisk_rf_sf_scnc_*</code>), <strong>859 Original 1920s–1930s Photographs</strong> (<code>fisk_rf_sf_sp*</code>), and <strong>39 School Bus / Transportation Applications</strong> (<code>fisk_rf_sf_tanc_*</code>).
+        </li>
+        <li>
+          <strong>North Carolina State Historic Preservation Office (NC HPO) — Rosenwald Schools GIS Layer</strong>
+          (<a href="https://www.arcgis.com/home/item.html?id=ffb3281d3d7544b082146073f683fbd5" target="_blank" rel="noopener">NC HPO Web Map</a> / <code>gis2.ncdcr.gov/dncrgis/rest/services/NCHPO_Public/NCHPO_African_American/MapServer/0</code>):
+          <strong>501 field-mapped sites</strong> covering National Register listings (<code>NR</code>), Study List properties (<code>SL</code>), Determinations of Eligibility (<code>DOE</code>), Surveyed Extant schools (<code>SO</code>), and documented demolished sites (<code>SD</code>, <code>SLD</code>, <code>NRD</code>, <code>DOED</code>).
+        </li>
+        <li>
+          <strong>North Carolina Jurisdictional Boundaries &amp; US Census NC Gazetteer:</strong>
+          Official 100-county boundary polygons from NCDCR GIS and 777 North Carolina populated places from the US Census Gazetteer, used exclusively for Tier 2 community-level and Tier 3 county-level approximate placements (verified via point-in-polygon checks so no school is ever placed outside its county).
+        </li>
+        <li>
+          <strong>NC HPO African American Context Layers — 1930s HOLC Redlining &amp; NC Green Book GIS</strong>
+          (<code>gis2.ncdcr.gov/dncrgis/rest/services/NCHPO_Public/NCHPO_African_American/MapServer/1</code> &amp; <code>/2</code>):
+          <strong>123 HOLC Redlining polygons</strong> across Asheville, Charlotte, Durham, Greensboro, and Winston-Salem (30 Grade D “Hazardous” zones) and <strong>349 North Carolina Green Book sites</strong> (1938–1966) across 44 cities and towns, providing urban and small-town Black neighborhood context directly beneath the Rosenwald schools.
+        </li>
+        <li>
+          <strong>NC Highway Historical Marker Program GIS — Black Educators &amp; Historic Black Churches</strong>
+          (<code>gis2.ncdcr.gov/dncrgis/rest/services/NCHHM_Public/NC_Highway_Historical_Markers/MapServer/0</code>):
+          Harvested all <strong>1,658 official NC markers</strong> and hand-verified <strong>54 markers</strong>—<strong>38 Black educators, Rosenwald builders, and HBCUs/normal schools</strong> (including NC Rosenwald Building Agent Dr. George E. Davis <code>L-103</code> and the Warren Grove Rosenwald Schools marker <code>A-89</code>) and <strong>16 historic Black churches and religious conventions</strong>—preserving exact cast inscriptions, GPS locations, and NC Office of Archives &amp; History historical sketches.
+        </li>
+        <li>
+          <strong>NC HPO Statewide Historic Resources Survey — African American Churches, Neighborhoods &amp; Cemeteries</strong>
+          (<code>gis2.ncdcr.gov/dncrgis/rest/services/NCHPO_Public/NCHPO_Historic_Resources/MapServer/14</code>):
+          <strong>455 verified non-Rosenwald African American sites across 83 counties</strong> (302 historic Black churches including A.M.E. and A.M.E. Zion congregations, 66 surveyed Black neighborhoods/districts like <em>Berrytown</em> in Burke County, 49 non-Rosenwald Black schools, 18 Black cemeteries, and 20 community landmarks/lodges). Combined with exact Rosenwald schools, Green Book listings, and Highway Markers (1,291 exact points) in a 1.85-mile spatial clustering pass to generate <strong>141 multi-site community clusters</strong> and <strong>509 isolated single-site community beacons</strong>.
+        </li>
+        <li>
+          <strong>Durham County Library — North Carolina Collection Digital Archive</strong>
+          (<a href="https://nccdigital.durhamcountylibrary.org/" target="_blank" rel="noopener">nccdigital.durhamcountylibrary.org</a>):
+          Cross-linked to matching Durham County Rosenwald schools (Hickstown, Lakewood/Lyon Park, Pearsontown, Bragtown, Bahama, Walltown, Russell).
+        </li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>2. Geocoding &amp; Cross-Matching Audit</h2>
+      <div class="kpi-grid" id="auditKpis" style="margin:14px 0 18px;"></div>
+      <div class="callout note">
+        <strong>Three Explicit Coordinate Precision Tiers (Never Mixed Silently):</strong>
+        <ol style="margin:6px 0 0; padding-left:20px;">
+          <li><strong>Exact NC HPO Site (432 schools, solid dots on map):</strong> Matched within the same county to an official NC HPO GIS point with verified lat/lon, survey status, road location, and (where listed) National Register PDF nomination.</li>
+          <li><strong>Community Approximate (114 schools, hollow dashed rings):</strong> School name matches an incorporated town or Census Designated Place strictly inside that exact NC county polygon; exact school lot is not yet mapped in NC HPO GIS.</li>
+          <li><strong>County Approximate (272 schools, hollow dashed rings):</strong> Rural or demolished school without an NC HPO or Census place match; placed on a deterministic ring inside its county boundary so statewide density remains visible without fabricating a street location. Can be hidden with one click on the map.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>3. Known Archival Caveats &amp; What Needs Human Checking</h2>
+      <ul style="padding-left:20px; line-height:1.7;">
+        <li><strong>Fisk’s <code>1917/1938</code> Date Label:</strong> In Fisk University’s digital metadata, early pre-1920 grants (from the Tuskegee phase before the Nashville office standardized budget years) and some undated additions carry the literal string <code>1917/1938</code>. We preserve the raw string verbatim and flag it on the yearly chart rather than inventing a single year.</li>
+        <li><strong>Multi-Year Additions on Single Cards:</strong> Several Fisk cards record both an original building and a later classroom addition on one card (e.g., <code>1920-21, 1924-25</code>). Financial totals reflect the cumulative figures typed on Fisk’s card.</li>
+        <li><strong>Blank vs. Zero Dollar Fields:</strong> Forty Fisk cards leave <code>Negroes Contribution</code> blank and 688 leave <code>Whites Contribution</code> blank. Our sums treat blank fields as $0 while noting <em>(blank on card)</em> inside each School File so readers can inspect the scanned card directly.</li>
+        <li><strong>69 Unmatched NC HPO GIS Records:</strong> Sixty-nine sites in NC HPO’s 501-feature Rosenwald GIS layer did not auto-match a Fisk card title (for example, schools renamed locally after Black principals, duplicate original/relocated sites, or local survey entries like <em>Weaverville Colored School</em> in Buncombe or <em>Atkins High School</em> in Forsyth). Rather than force-merging uncertain matches, we log them transparently below.</li>
+      </ul>
+
+      <h3 style="margin-top:18px;">Sample Unmatched NC HPO GIS Sites (Not Auto-Merged)</h3>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>County</th>
+              <th>NC HPO Site Name</th>
+              <th>Site ID</th>
+              <th>Status</th>
+              <th>Budget Year</th>
+              <th>Location</th>
+            </tr>
+          </thead>
+          <tbody id="unmatchedBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>North Carolina Rosenwald Schools (1915–1932)</strong>
+        <p>Built following Source-Centered Distant Reading principles. Companion archive to <a href="https://brobin09.github.io/black-durham/" target="_blank" rel="noopener">Black Durham (1919–1965)</a>.</p>
+      </div>
+      <div>
+        <p><a href="index.html">Overview</a> · <a href="map.html">Map</a> · <a href="schools.html">School Files</a> · <a href="funding.html">Funding</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    async function initAudit() {
+      const res = await fetch('data/nc_rosenwald_schools.json');
+      const data = await res.json();
+      const s = data.summary;
+
+      const cards = [
+        { cls: 'pine', num: s.geo_precision_counts.exact_hpo || 0, label: 'Exact NC HPO Sites', sub: `${s.status_counts.extant || 0} standing (${s.nr_count} NR) · ${s.status_counts.demolished || 0} gone` },
+        { cls: 'blue', num: s.geo_precision_counts.community_place || 0, label: 'Community Approx.', sub: 'US Census Gazetteer match in same county' },
+        { cls: '', num: s.geo_precision_counts.county_centroid || 0, label: 'County Approx.', sub: 'Interior county ring (exact lot unmapped)' },
+        { cls: 'gold', num: `${s.fisk_matched_photos}/${s.fisk_total_photos}`, label: 'Fisk Photos Matched', sub: `${s.schools_with_photos} distinct schools with archival photos` },
+        { cls: 'crimson', num: s.hpo_unmatched_count, label: 'Unmatched HPO Sites', sub: 'Logged transparently instead of force-merged' }
+      ];
+      document.getElementById('auditKpis').innerHTML = cards.map(c => `
+        <div class="kpi-card ${c.cls}">
+          <div class="kpi-num">${c.num}</div>
+          <div class="kpi-label">${c.label}</div>
+          <div class="kpi-sub">${c.sub}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('unmatchedBody').innerHTML = (data.unmatched_hpo_sample || []).map(u => `
+        <tr>
+          <td><strong>${u.county}</strong></td>
+          <td>${u.site_name}</td>
+          <td><code>${u.site_id || '—'}</code></td>
+          <td><span class="tag tag-unknown">${u.status_code || '—'}</span></td>
+          <td>${u.budget_year || '—'}</td>
+          <td style="font-size:12.5px; color:var(--ink-muted);">${u.location || '—'}</td>
+        </tr>
+      `).join('');
+    }
+    initAudit().catch(err => console.error('Audit init error:', err));
+  </script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>North Carolina Rosenwald Schools (1915–1932) — Primary-Source Atlas &amp; Register</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="method-ribbon">
+    <span><strong>Source-Centered Distant Reading:</strong> Compiled from Fisk University’s Julius Rosenwald Fund Collection API &amp; NC State Historic Preservation Office GIS.</span>
+    <span>Aggregate summaries are <strong>[Provisional Patterns]</strong> pending card-by-card archival verification. <a href="audit.html">Read Source Audit →</a></span>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-kicker">North Carolina Digital History Archive · 1915–1932</span>
+        <span class="brand-title">North Carolina Rosenwald Schools</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary">
+        <a href="index.html" class="active">Overview</a>
+        <a href="map.html">Statewide Map</a>
+        <a href="neighborhoods.html">Black Neighborhoods</a>
+        <a href="architecture.html">3D School Models</a>
+        <a href="schools.html">All 818 School Files</a>
+        <a href="funding.html">Funding &amp; Counties</a>
+        <a href="audit.html">Source Audit</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-kicker">More Rosenwald Schools Than Any Other State in the South</div>
+      <h1>818 Schools, Shops &amp; Teacher Homes Built Across 93 North Carolina Counties</h1>
+      <p class="hero-lead">
+        Between 1915 and 1932, African American communities across North Carolina partnered with the Julius Rosenwald Fund and segregated county school boards to construct more than 800 modern school buildings—more than any other Southern state. Every school file below links directly to its original Fisk University Rosenwald Fund card, digitized 1920s–1930s photographs, and NC State Historic Preservation Office survey records.
+      </p>
+      <div class="hero-actions">
+        <a href="map.html" class="btn btn-primary">Explore the Statewide Map →</a>
+        <a href="schools.html" class="btn">Browse All 818 School Files</a>
+        <a href="funding.html" class="btn">Funding &amp; “Double Taxation”</a>
+        <a href="nc_rosenwald_schools.csv" class="btn" download>Download CSV (818 rows)</a>
+      </div>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid" aria-label="Statewide summary metrics">
+      <div class="kpi-card">
+        <div class="kpi-num" id="kpiTotal">818</div>
+        <div class="kpi-label">Fisk School Cards</div>
+        <div class="kpi-sub" id="kpiCounties">93 of 100 NC counties · 781 schools, 20 shops, 17 teacher homes</div>
+      </div>
+      <div class="kpi-card crimson">
+        <div class="kpi-num" id="kpiBlack">$671,492</div>
+        <div class="kpi-label">Black Community Cash &amp; Land</div>
+        <div class="kpi-sub" id="kpiBlackSub">12.9% of total cost — matched or beat Rosenwald in 375 projects</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-num" id="kpiRosenwald">$723,726</div>
+        <div class="kpi-label">Rosenwald Fund Grants</div>
+        <div class="kpi-sub" id="kpiRosenwaldSub">13.9% of total cost ($5.20M built statewide)</div>
+      </div>
+      <div class="kpi-card pine">
+        <div class="kpi-num" id="kpiExtant">150</div>
+        <div class="kpi-label">Documented Standing</div>
+        <div class="kpi-sub" id="kpiExtantSub">33 National Register · 282 documented gone · 386 unverified</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-num" id="kpiPhotos">703</div>
+        <div class="kpi-label">1920s–1930s Photos Linked</div>
+        <div class="kpi-sub" id="kpiPhotosSub">Across 540 distinct North Carolina schools (Fisk Archive)</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+        <h2 style="margin:0;">Who Paid for North Carolina’s Rosenwald Schools?</h2>
+        <span class="tag tag-provisional">Provisional Pattern · Card-Level Sum</span>
+      </div>
+      <p style="margin-top:0; color:var(--ink-muted);">
+        Julius Rosenwald’s philanthropy required matching funds from local communities and county school boards. Because African American North Carolinians already paid public property taxes that went overwhelmingly to white schools, historians describe Black cash, timber, land, and labor donations to Rosenwald schools as a form of <strong>double taxation</strong>. Across Fisk University’s 818 North Carolina cards, Black citizens raised <strong>nearly nine times more</strong> than white private donors—and in <strong>375 projects</strong>, matched or outspent the Rosenwald Fund grant itself.
+      </p>
+
+      <div class="funding-bar tall" id="homeFundingBar" role="img" aria-label="Statewide funding split bar"></div>
+      <div class="funding-legend" id="homeFundingLegend"></div>
+
+      <div class="callout" style="margin-top:18px;">
+        <strong>Spot-check example — Durham County’s Walltown School (1920–21, 1924–25):</strong>
+        For a five-teacher school costing $9,750, the Black community raised <strong>$3,385</strong>—nearly three times the Rosenwald Fund’s <strong>$1,200</strong> grant.
+        <a href="schools.html#nc-rw-23307">Open Walltown School File →</a>
+      </div>
+    </section>
+
+    <section aria-label="Ways into the archive">
+      <h2 style="font-size:24px; margin-bottom:10px;">Ways Into the Archive</h2>
+      <div class="ways-grid">
+        <a class="way-card" href="map.html">
+          <div>
+            <h3>Statewide Interactive Map</h3>
+            <p>Explore all 818 schools across 100 NC counties over Modern Streets, Satellite Aerial, or USGS Topo—plus toggleable 1930s HOLC Redlining zones and 349 NC Green Book sites.</p>
+          </div>
+          <span class="way-cta">Open Map &amp; Context Layers →</span>
+        </a>
+        <a class="way-card" href="neighborhoods.html">
+          <div>
+            <h3>Urban &amp; Rural Black Neighborhoods</h3>
+            <p>Why these dots matter: compare 549 rural crossroads settlements against urban redlined enclaves (Walltown, Billingsville, Shiloh, Williston) and explore 650 discovered Black community clusters &amp; beacons.</p>
+          </div>
+          <span class="way-cta">Read Neighborhood Context →</span>
+        </a>
+        <a class="way-card" href="architecture.html">
+          <div>
+            <h3>3D Rosenwald School Models</h3>
+            <p>Orbit interactive 3D reconstructions of NC’s 1-, 2-, 4-, and 6+ teacher Rosenwald school plans—lift the roof, open the folding community-hall partition, and slide the sun across the 9-over-9 daylight windows.</p>
+          </div>
+          <span class="way-cta">Launch 3D Models →</span>
+        </a>
+        <a class="way-card" href="schools.html">
+          <div>
+            <h3>All 818 School Files</h3>
+            <p>Search and filter every Fisk University card by county, teacher size, surviving status, archival photo, or Black contribution share. View digitized cards, original 1920s photos, and National Register PDFs.</p>
+          </div>
+          <span class="way-cta">Browse School Files →</span>
+        </a>
+        <a class="way-card" href="funding.html">
+          <div>
+            <h3>Funding &amp; County Ledger</h3>
+            <p>Compare Black community contributions, public funds, white donations, and Rosenwald grants across every year (1915–1932), school size, and all 93 participating counties.</p>
+          </div>
+          <span class="way-cta">Inspect Charts &amp; County Table →</span>
+        </a>
+        <a class="way-card" href="audit.html">
+          <div>
+            <h3>Source Audit &amp; Open Data</h3>
+            <p>Read how Fisk University’s API and NC HPO’s GIS layer were cross-matched, see every geocoding precision tier and fuzzy match, and download the complete CSV or JSON dataset.</p>
+          </div>
+          <span class="way-cta">Read Audit &amp; Downloads →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="panel" id="leadingCounties">
+      <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:12px;">
+        <div>
+          <h2 style="margin-bottom:3px;">Leading North Carolina Counties</h2>
+          <p style="margin:0; color:var(--ink-muted); font-size:14px;">Compare the counties that built the most Rosenwald schools with the counties where the most original buildings still stand today.</p>
+        </div>
+        <a href="funding.html" class="btn btn-sm">Full 93-County Ledger →</a>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:18px;">
+        <div style="background:var(--paper); border:1px solid var(--rule-strong); border-top:4px solid var(--accent); border-radius:var(--radius); padding:16px 18px;">
+          <h3 style="margin-bottom:2px;">Top 10 by Total Schools Built</h3>
+          <div style="font-size:12px; color:var(--ink-faint); margin-bottom:8px;">Fisk University Rosenwald Fund cards (1915–1932)</div>
+          <ol id="homeLeadersTotal" style="list-style:none; margin:0; padding:0;"></ol>
+        </div>
+        <div style="background:var(--paper); border:1px solid var(--rule-strong); border-top:4px solid var(--extant); border-radius:var(--radius); padding:16px 18px;">
+          <h3 style="margin-bottom:2px;">Top 10 by Standing Schools Today</h3>
+          <div style="font-size:12px; color:var(--ink-faint); margin-bottom:8px;">Documented extant structures in NC HPO GIS</div>
+          <ol id="homeLeadersStanding" style="list-style:none; margin:0; padding:0;"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:10px;">
+        <div>
+          <h2 style="margin-bottom:4px;">From the Fisk University Photograph Archive</h2>
+          <p style="margin:0; color:var(--ink-muted); font-size:14px;">Original 1920s–1930s photographs digitized by the John Hope and Aurelia E. Franklin Library, Fisk University. Click any school to inspect its full file and funding record.</p>
+        </div>
+        <button class="btn btn-sm" id="shufflePhotosBtn" type="button">Show 8 More Schools</button>
+      </div>
+      <div class="photo-strip" id="photoStrip">
+        <p style="color:var(--ink-faint);">Loading archival photographs…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>North Carolina Rosenwald Schools (1915–1932)</strong>
+        <p>Primary data: <a href="https://rosenwald.fisk.edu/" target="_blank" rel="noopener">Fisk University Julius Rosenwald Fund Collection</a> &amp; <a href="https://www.hpo.nc.gov/" target="_blank" rel="noopener">NC State Historic Preservation Office (GIS)</a>.</p>
+        <p>Companion project to <a href="https://brobin09.github.io/black-durham/" target="_blank" rel="noopener">Black Durham (1919–1965)</a> — cross-linked with Durham County Library NCC Digital.</p>
+      </div>
+      <div>
+        <p><a href="nc_rosenwald_schools.csv" download>Download CSV (818 schools)</a> · <a href="data/nc_rosenwald_schools.json" download>Download JSON</a></p>
+        <p><a href="audit.html">Source Audit &amp; Known Limitations</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const fmtUSD = n => '$' + Number(n || 0).toLocaleString('en-US');
+
+    async function initHome() {
+      const res = await fetch('data/nc_rosenwald_schools.json');
+      const data = await res.json();
+      const s = data.summary;
+
+      document.getElementById('kpiTotal').textContent = s.total_cards.toLocaleString();
+      document.getElementById('kpiCounties').textContent =
+        `${s.counties_with_schools} of ${s.total_counties_nc} NC counties · ${s.structure_counts['School'] || 0} schools, ${s.structure_counts['Industrial Shop'] || 0} shops, ${s.structure_counts['Teacher Home'] || 0} teacher homes`;
+      document.getElementById('kpiBlack').textContent = fmtUSD(s.black_contrib);
+      document.getElementById('kpiBlackSub').textContent =
+        `${s.black_pct}% of total cost · matched or exceeded Rosenwald in ${s.black_gt_or_eq_rosenwald_count} projects`;
+      document.getElementById('kpiRosenwald').textContent = fmtUSD(s.rosenwald_contrib);
+      document.getElementById('kpiRosenwaldSub').textContent =
+        `${s.rosenwald_pct}% of ${fmtUSD(s.total_cost)} total built statewide`;
+      document.getElementById('kpiExtant').textContent = (s.status_counts.extant || 0).toLocaleString();
+      document.getElementById('kpiExtantSub').textContent =
+        `${s.nr_count} National Register · ${s.status_counts.demolished || 0} gone · ${s.status_counts.unknown || 0} unverified`;
+      document.getElementById('kpiPhotos').textContent = s.fisk_matched_photos.toLocaleString();
+      document.getElementById('kpiPhotosSub').textContent =
+        `Across ${s.schools_with_photos} distinct schools (Fisk University Archive)`;
+
+      // Funding split bar
+      const parts = [
+        { cls: 'seg-black', label: 'Black Community', val: s.black_contrib, pct: s.black_pct, color: 'var(--black-community)' },
+        { cls: 'seg-rosenwald', label: 'Rosenwald Fund', val: s.rosenwald_contrib, pct: s.rosenwald_pct, color: 'var(--rosenwald)' },
+        { cls: 'seg-public', label: 'Public Tax Funds', val: s.public_contrib, pct: s.public_pct, color: 'var(--public-funds)' },
+        { cls: 'seg-white', label: 'White Contributions', val: s.white_contrib, pct: s.white_pct, color: 'var(--white-contrib)' }
+      ];
+      document.getElementById('homeFundingBar').innerHTML = parts
+        .map(p => `<div class="${p.cls}" style="width:${p.pct}%" title="${p.label}: ${fmtUSD(p.val)} (${p.pct}%)"></div>`)
+        .join('');
+      document.getElementById('homeFundingLegend').innerHTML = parts
+        .map(p => `<span class="legend-item"><span class="swatch" style="background:${p.color}"></span><strong>${p.label}:</strong> ${fmtUSD(p.val)} (${p.pct}%)</span>`)
+        .join('');
+
+      // Populate Top 10 Leading Counties (Total Built vs. Standing Today)
+      const activeCounties = (data.counties || []).filter(c => c.count > 0);
+      const rowStyle = 'display:grid; grid-template-columns:24px 1fr auto auto; gap:8px; align-items:center; padding:6.5px 0; border-bottom:1px solid var(--rule); font-size:13.5px;';
+
+      document.getElementById('homeLeadersTotal').innerHTML = [...activeCounties]
+        .sort((a, b) => b.count - a.count || b.black_contrib - a.black_contrib)
+        .slice(0, 10)
+        .map((c, i) => `
+          <li style="${rowStyle}">
+            <span style="font-weight:700; color:var(--ink-faint);">${i + 1}.</span>
+            <span><strong>${c.county}</strong> <span style="color:var(--ink-faint); font-size:12px;">(${c.extant} standing)</span></span>
+            <span style="font-weight:700; font-variant-numeric:tabular-nums;">${c.count}</span>
+            <span style="font-size:12px; white-space:nowrap;"><a href="map.html#county=${encodeURIComponent(c.county)}">Map</a> · <a href="schools.html#county=${encodeURIComponent(c.county)}">Files</a></span>
+          </li>`).join('');
+
+      document.getElementById('homeLeadersStanding').innerHTML = [...activeCounties]
+        .sort((a, b) => b.extant - a.extant || b.nr - a.nr || b.count - a.count)
+        .slice(0, 10)
+        .map((c, i) => `
+          <li style="${rowStyle}">
+            <span style="font-weight:700; color:var(--ink-faint);">${i + 1}.</span>
+            <span><strong>${c.county}</strong> <span style="color:var(--ink-faint); font-size:12px;">(of ${c.count}${c.nr > 0 ? ' · ' + c.nr + ' NR' : ''})</span></span>
+            <span style="font-weight:700; color:var(--extant); font-variant-numeric:tabular-nums;">${c.extant}</span>
+            <span style="font-size:12px; white-space:nowrap;"><a href="map.html#county=${encodeURIComponent(c.county)}">Map</a> · <a href="schools.html#county=${encodeURIComponent(c.county)}">Files</a></span>
+          </li>`).join('');
+
+      // Curated + shuffleable photo gallery from real Fisk photos
+      const withPhotos = data.schools.filter(sc => sc.photos && sc.photos.length > 0 && sc.photos[0].thumb);
+      // Featured starter selection spanning iconic NR, Durham, Halifax, and high-Black-contribution schools
+      const priorityIds = new Set([23304, 23307, 23294, 22927, 23805, 23942, 23457, 23110]);
+      const featured = [
+        ...withPhotos.filter(sc => priorityIds.has(sc.fisk_id)),
+        ...withPhotos.filter(sc => sc.hpo && sc.hpo.status_code === 'NR' && !priorityIds.has(sc.fisk_id))
+      ];
+      let offset = 0;
+
+      function renderStrip(list) {
+        const strip = document.getElementById('photoStrip');
+        strip.innerHTML = list.slice(0, 8).map(sc => {
+          const ph = sc.photos[0];
+          const badge = sc.hpo && sc.hpo.status_code === 'NR'
+            ? '<span class="tag tag-nr" style="margin-top:4px;">National Register</span>'
+            : sc.status_group === 'extant'
+              ? '<span class="tag tag-extant" style="margin-top:4px;">Standing</span>'
+              : sc.black_exceeds_rosenwald
+                ? '<span class="tag tag-crimson" style="margin-top:4px;">Black $ &gt; Rosenwald</span>'
+                : '';
+          return `
+            <a class="photo-card" href="schools.html#${sc.id}">
+              <img src="${ph.thumb}" alt="Archival photograph of ${sc.school_name} in ${sc.county} County" loading="lazy" />
+              <div class="photo-cap">
+                <strong>${sc.school_name}</strong>
+                <span>${sc.county} Co. · ${sc.budget_label} · ${sc.teacher_raw || '?'}-teacher</span>
+                <div style="margin-top:3px; font-size:11.5px; color:var(--ink-muted);">Black: ${fmtUSD(sc.black_contrib)} · Rosenwald: ${fmtUSD(sc.rosenwald_contrib)}</div>
+                ${badge}
+              </div>
+            </a>`;
+        }).join('');
+      }
+
+      renderStrip(featured.length >= 8 ? featured : withPhotos);
+      document.getElementById('shufflePhotosBtn').addEventListener('click', () => {
+        offset = (offset + 8) % Math.max(1, withPhotos.length - 8);
+        // Deterministic spread across counties
+        const slice = [];
+        const step = Math.max(1, Math.floor(withPhotos.length / 8));
+        for (let i = 0; i < 8; i++) {
+          slice.push(withPhotos[(offset + i * step) % withPhotos.length]);
+        }
+        renderStrip(slice);
+      });
+    }
+
+    initHome().catch(err => console.error('Failed to load dataset:', err));
+  </script>
+</body>
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Historic Black Neighborhoods (Urban &amp; Rural) — North Carolina Rosenwald Schools</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin: 16px 0 28px;
+    }
+    .pillar-card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .pillar-card.rural { border-top-color: var(--extant); }
+    .pillar-card.urban { border-top-color: var(--black-community); }
+    .pillar-card.blue { border-top-color: var(--public-funds); }
+    .pillar-card h3 { font-size: 18px; margin-bottom: 8px; }
+    .pillar-card p { margin: 0; font-size: 13.8px; color: var(--ink-muted); line-height: 1.55; }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-top: 14px;
+    }
+    .compare-box {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .compare-box h3 { font-size: 19px; margin-bottom: 6px; }
+    .compare-stat {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 6px 0 8px;
+    }
+    .compare-box ul { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-muted); line-height: 1.6; }
+
+    .leaders-list { list-style: none; margin: 10px 0 0; padding: 0; }
+    .leaders-list li {
+      display: grid;
+      grid-template-columns: 24px 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--rule);
+      font-size: 13.5px;
+    }
+    .leaders-list li:last-child { border-bottom: none; }
+    .leader-rank { font-weight: 700; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+    .leader-val { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .leader-links { font-size: 12px; white-space: nowrap; }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+    .pill-btn {
+      border: 1px solid var(--rule-strong);
+      background: var(--card);
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .story-card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      scroll-margin-top: 90px;
+    }
+    .story-card.urban { border-top: 4px solid var(--black-community); }
+    .story-card.rural { border-top: 4px solid var(--extant); }
+    .story-media {
+      height: 175px;
+      background: var(--paper-alt);
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--rule);
+    }
+    .story-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .story-media-cap {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(20, 18, 15, 0.82));
+      color: #fff;
+      font-size: 11.5px;
+      padding: 16px 12px 7px;
+    }
+    .story-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .story-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+    .story-card.urban .story-kicker { color: var(--black-community); }
+    .story-card.rural .story-kicker { color: var(--extant); }
+    .story-body h3 { font-size: 21px; margin-bottom: 5px; }
+    .story-headline { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+    .story-body p { font-size: 13.8px; color: var(--ink-muted); margin: 0 0 10px; line-height: 1.55; }
+    .why-box {
+      background: var(--paper);
+      border-left: 3px solid var(--accent);
+      padding: 9px 12px;
+      font-size: 13px;
+      color: var(--ink);
+      margin: 4px 0 14px;
+      line-height: 1.5;
+    }
+    .story-card.rural .why-box { border-left-color: var(--extant); }
+    .story-actions {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
+    }
+  </style>
+</head>
+<body>
+  <div class="method-ribbon">
+    <span><strong>Historical Context:</strong> Combining Fisk University’s 818 Rosenwald cards with NC HPO’s 1930s HOLC Redlining zones (123) and North Carolina Green Book sites (349).</span>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-kicker">North Carolina Digital History Archive · 1915–1932</span>
+        <span class="brand-title">North Carolina Rosenwald Schools</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="map.html">Statewide Map</a>
+        <a href="neighborhoods.html" class="active">Black Neighborhoods</a>
+        <a href="architecture.html">3D School Models</a>
+        <a href="schools.html">All 818 School Files</a>
+        <a href="funding.html">Funding &amp; Counties</a>
+        <a href="audit.html">Source Audit</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-kicker">Urban Enclaves &amp; Rural Freedmen’s Settlements</div>
+      <h1>Historical Black Neighborhoods on This Map—And Why They Matter</h1>
+      <p class="hero-lead">
+        Plotted on a statewide map, North Carolina’s 818 Rosenwald schools look at first glance like dots scattered across 93 counties. Look closer—especially alongside 1930s federal redlining maps and Jim Crow–era Green Book businesses—and those dots trace something far deeper: a living geography of <strong>urban and rural Black neighborhoods</strong> that built their own civic institutions long before the state gave them equal footing.
+      </p>
+      <div class="hero-actions">
+        <a href="map.html#view=sacrifice" class="btn btn-primary">Map: Where Communities Paid 25%–72% →</a>
+        <a href="map.html#view=churches" class="btn">Map: 93 Church Schools + 16 Church Markers</a>
+        <a href="map.html#view=educators" class="btn">Map: 38 Black Educator &amp; HBCU Markers</a>
+        <a href="map.html#story=durham-walltown-hickstown" class="btn">Durham Redlining + Rosenwald</a>
+      </div>
+    </section>
+
+    <section aria-label="Four reasons these neighborhoods matter">
+      <h2 style="font-size:25px; margin-bottom:6px;">Why Urban &amp; Rural Black Neighborhoods Matter Today</h2>
+      <div class="pillars-grid">
+        <article class="pillar-card rural">
+          <h3>1. Rural North Carolina Was Not “Empty Countryside”</h3>
+          <p>
+            Seventy percent of North Carolina’s Rosenwald schools (<strong>549 schools</strong>) were 1- to 3-teacher rural buildings. Each anchored a named Black farming, fishing, or church settlement—<em>Potecasi</em>, <em>Canetuck</em>, <em>Coley Springs</em>, <em>Allen Grove</em>, <em>Pearsontown</em>—with at least <strong>115 schools</strong> named directly after local Black churches or groves (<em>Mt. Olive</em>, <em>Piney Grove</em>, <em>Shiloh</em>, <em>St. John’s</em>).
+          </p>
+        </article>
+        <article class="pillar-card urban">
+          <h3>2. Urban Schools Stood Inside Redlined Zones</h3>
+          <p>
+            Overlaying NC HPO’s official 1930s HOLC maps proves that Durham’s <strong>Walltown</strong>, <strong>Hickstown</strong>, and <strong>Lakewood (Lyon Park)</strong> schools—and Greensboro’s <strong>Jonesboro School</strong>—sat directly inside <strong>Grade D (“Hazardous”)</strong> redlined neighborhoods, while Asheville’s <strong>Shiloh</strong> sat in Grade C. Black families built schools in neighborhoods federal banks refused to insure.
+          </p>
+        </article>
+        <article class="pillar-card blue">
+          <h3>3. Schools, Churches &amp; Green Book Corridors Formed One Ecosystem</h3>
+          <p>
+            In towns and cities, Rosenwald schools operated beside the Black-owned hotels, barbershops, restaurants, and tourist homes documented in NC HPO’s <strong>349 Green Book sites</strong> (54 in Charlotte, 52 in Wilmington, 40 each in Durham and Raleigh). In rural hamlets, the schoolhouse doubled at night as PTA hall, agricultural extension room, and voter-education hub.
+          </p>
+        </article>
+        <article class="pillar-card">
+          <h3>4. Erasure vs. Survival — Proof of Place</h3>
+          <p>
+            During the 1950s–1970s, urban Black neighborhoods faced <strong>Urban Renewal and interstate highways</strong> (NC-147 through Durham’s Hickstown &amp; Hayti; I-277 through Charlotte’s Brooklyn), while rural Black communities lost their schools to consolidation and desegregation. Preserving the <strong>150 standing buildings</strong>—and mapping the demolished ones—keeps these communities visible in public memory.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 style="margin:0;">Urban vs. Rural in the Rosenwald Numbers</h2>
+        <span class="tag tag-provisional">Provisional Pattern · 780 Dated School Cards</span>
+      </div>
+      <p style="color:var(--ink-muted); margin-top:6px;">
+        The Fisk University cards reveal a stark structural divide between how rural crossroads communities and larger towns funded Black education under Jim Crow:
+      </p>
+
+      <div class="compare-grid">
+        <div class="compare-box" style="border-top:4px solid var(--extant);">
+          <h3>Rural Crossroads &amp; Freedmen’s Settlements</h3>
+          <div style="font-size:12.5px; color:var(--ink-faint); font-weight:600;">1–3 Teacher Schools (549 schools · 70% of all schools)</div>
+          <div class="compare-stat">19.5% paid by Black families</div>
+          <div class="funding-bar mini">
+            <div class="seg-black" style="width:19.5%"></div>
+            <div class="seg-rosenwald" style="width:20.9%"></div>
+            <div class="seg-public" style="width:58.6%"></div>
+            <div class="seg-white" style="width:1%"></div>
+          </div>
+          <ul>
+            <li><strong>$319,022</strong> raised directly by rural Black farmers, sharecroppers, and church rallies—nearly matching the Rosenwald Fund ($340,636).</li>
+            <li>County school boards covered only <strong>58.6%</strong> of construction cost.</li>
+            <li><strong>194 rural communities</strong> raised strictly more cash, land, and timber than the Rosenwald Fund gave.</li>
+            <li><strong>107 documented standing</strong> today (mostly rural wood-frame structures saved by alumni and churches).</li>
+          </ul>
+        </div>
+
+        <div class="compare-box" style="border-top:4px solid var(--black-community);">
+          <h3>Urban Enclaves &amp; County Training Towns</h3>
+          <div style="font-size:12.5px; color:var(--ink-faint); font-weight:600;">6+ Teacher High &amp; Training Schools (99 schools · $2.19M built)</div>
+          <div class="compare-stat">81.9% public bonds · $165,778 Black cash</div>
+          <div class="funding-bar mini">
+            <div class="seg-black" style="width:7.6%"></div>
+            <div class="seg-rosenwald" style="width:8.9%"></div>
+            <div class="seg-public" style="width:81.9%"></div>
+            <div class="seg-white" style="width:1.6%"></div>
+          </div>
+          <ul>
+            <li>Municipal tax bases funded larger brick buildings—yet Black urban neighborhoods still raised <strong>$165,778</strong> (including <strong>$16,500</strong> in Sanford for W.B. Wicker and <strong>$4,950</strong> in Tarboro).</li>
+            <li>Positioned beside <strong>349 NC Green Book sites</strong> and inside 1930s <strong>HOLC Grade C &amp; D</strong> neighborhoods.</li>
+            <li>Became the flagship Black high schools (Williston, J.C. Price, W.E.B. DuBois, Berry O’Kelly) that trained generations of NC educators and civil rights leaders.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="churches-educators" style="scroll-margin-top:84px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 style="margin:0;">How Non-Wealthy Communities Did It: Black Churches &amp; Black Educators</h2>
+        <span class="tag tag-provisional">54 Official NC Highway Markers Mapped</span>
+      </div>
+      <p style="color:var(--ink-muted); margin-top:8px;">
+        A central question raised by this map is: <strong>how did land-poor rural sharecroppers, tenant farmers, and redlined wage workers—living in areas with almost no accumulated wealth—raise $671,492 in 1920s dollars (roughly $12 million in modern purchasing power) while already paying public taxes?</strong> Two mapped networks explain how:
+      </p>
+
+      <div class="compare-grid" style="margin-bottom:18px;">
+        <div class="compare-box" style="border-top:4px solid #6b21a8;">
+          <h3 style="color:#6b21a8;">[✝] Black Churches &amp; Religious Conventions</h3>
+          <p style="font-size:13.5px; color:var(--ink-muted); margin:6px 0 8px;">
+            Before county boards built classrooms, Black churches <em>were</em> the schoolhouses. Statewide bodies like the <strong>General Baptist State Convention (1867, Marker F-62)</strong> and the <strong>A.M.E. Zion Church (Bishop James Walker Hood, Marker C-33; Andrew’s Chapel, C-80)</strong> linked rural congregations across North Carolina.
+          </p>
+          <ul>
+            <li><strong>93 NC Rosenwald schools</strong> directly carry Black church or congregation names (<em>Mt. Olive</em>, <em>St. John’s</em>, <em>Shiloh</em>, <em>Bethel</em>, <em>Piney Grove</em>, <em>Macedonia</em>, <em>New Hope</em>)—raising <strong>$65,130</strong>.</li>
+            <li>Congregations donated churchyard land, cut timber by hand, and held Sunday school rallies, box suppers, and harvest offerings to hit Rosenwald matching thresholds.</li>
+            <li><a href="map.html#view=churches"><strong>View all 93 Church Schools + 16 NC Church Markers on Map →</strong></a></li>
+          </ul>
+        </div>
+
+        <div class="compare-box" style="border-top:4px solid #1e3a8a;">
+          <h3 style="color:#1e3a8a;">[E] Black Educators, Rosenwald Agents &amp; HBCUs</h3>
+          <p style="font-size:13.5px; color:var(--ink-muted); margin:6px 0 8px;">
+            North Carolina led the entire South in Rosenwald schools largely because Black educators organized county-by-county. <strong>Dr. George E. Davis (Marker L-103)</strong> traveled all 100 counties as NC’s Rosenwald Building Agent (1921–1935), rallying communities alongside Black principals and Jeanes supervisors.
+          </p>
+          <ul>
+            <li><strong>38 NC Highway Markers</strong> trace the teacher-training pipeline: <strong>C.S. Brown / Chowan Academy (A-58)</strong>, <strong>Berry O’Kelly (H-77)</strong>, <strong>Charlotte Hawkins Brown (J-87)</strong>, <strong>Simon G. Atkins (J-101)</strong>, <strong>James E. Shepard (G-57)</strong>, <strong>E.E. Smith (F-8)</strong>, and NC’s HBCUs &amp; normal schools.</li>
+            <li>In 1968–69, rural parents even staged the year-long <strong>Hyde County School Boycott (Marker B-76)</strong> to defend the community schools they had sacrificed to build.</li>
+            <li><a href="map.html#view=educators"><strong>View all 38 Educator &amp; HBCU Markers on Map →</strong></a></li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom:6px;">Proof of Sacrifice: Non-Wealthy Communities That Paid 56%–72% of Their Own School</h3>
+      <p style="font-size:13.2px; color:var(--ink-muted); margin-top:0;">
+        Across North Carolina, <strong>253 Black communities paid at least 25%</strong> of their school’s entire cost out of pocket (at least $400 each). Below are ten rural and small-town examples (total cost ≥ $2,000) where Black residents funded over half—and up to 72%—of a public school themselves:
+      </p>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>School &amp; County</th>
+              <th>Budget Year</th>
+              <th class="num">Black Comm. $</th>
+              <th class="num">Share of Cost</th>
+              <th class="num">Rosenwald $</th>
+              <th class="num">Total Cost</th>
+              <th>Inspect</th>
+            </tr>
+          </thead>
+          <tbody id="sacrificeBody">
+            <tr><td colspan="7" style="color:var(--ink-faint);">Loading Fisk school cards…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:12px; color:var(--ink-faint); margin:8px 0 0;">
+        <a href="map.html#view=sacrifice"><strong>Explore all 253 high-sacrifice schools (≥ 25% Black community share) on the Statewide Map →</strong></a>
+      </p>
+    </section>
+
+    <section class="panel" id="community-finder" style="scroll-margin-top:84px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 style="margin:0;">Community Finder: Uncovering Under-Documented Black Communities</h2>
+        <span class="tag tag-provisional">650 Discovered Leads · 1,291 Exact Sites Clustered</span>
+      </div>
+      <p style="color:var(--ink-muted); margin-top:8px;">
+        In large cities, HOLC maps and city directories preserve Black neighborhood names. In foothills and small-town counties—like <strong>Wilkesboro</strong>, <strong>Morganton</strong>, <strong>Old Fort</strong>, <strong>Rutherfordton</strong>, <strong>Mount Airy</strong>, <strong>Lincolnton</strong>, and <strong>Lenoir</strong>—many historic Black communities have never been mapped for the public. By spatially clustering <strong>1,291 exact verified sites</strong> (433 NC HPO Rosenwald schools + 455 NC HPO surveyed Black churches, neighborhoods, and cemeteries + 349 Green Book listings + 54 NC Highway Markers) within a 1.85-mile community radius, hidden settlements emerge clearly:
+      </p>
+
+      <div class="compare-grid" style="margin-bottom:16px;">
+        <div class="compare-box" style="border-top:4px solid var(--accent);">
+          <h3>Top 10 Counties by Total Schools Built</h3>
+          <div style="font-size:12.5px; color:var(--ink-faint);">Fisk University Rosenwald Fund cards (1915–1932)</div>
+          <ol class="leaders-list" id="leadersTotalList">
+            <li style="color:var(--ink-faint);">Loading…</li>
+          </ol>
+        </div>
+        <div class="compare-box" style="border-top:4px solid var(--extant);">
+          <h3>Top 10 Counties by Standing Schools Today</h3>
+          <div style="font-size:12.5px; color:var(--ink-faint);">Documented extant structures in NC HPO GIS</div>
+          <ol class="leaders-list" id="leadersStandingList">
+            <li style="color:var(--ink-faint);">Loading…</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="compare-grid" style="margin-bottom:16px;">
+        <div class="compare-box" style="border-top:4px solid #b45309;">
+          <h3>Foothills Example: Wilkesboro &amp; Wilkes County</h3>
+          <p style="font-size:13.2px; color:var(--ink-muted); margin:4px 0 6px;">
+            Five of Wilkes County’s six Rosenwald schools still stand—revealing a tight urban-edge cluster around <strong>Lincoln Heights (Wilkes County Training School, NR)</strong>, <strong>Green Hill</strong>, and <strong>Wilksboro School</strong> (72% Black-funded!), plus rural single-site beacons at <strong>Knottville</strong> (40.8%), <strong>Yadkin Valley</strong> (66.7%), and <strong>Ronda</strong> (38.9%).
+          </p>
+          <a class="btn btn-sm" href="map.html#county=Wilkes">Explore Wilkes County on Map →</a>
+        </div>
+        <div class="compare-box" style="border-top:4px solid #b45309;">
+          <h3>Foothills Example: Morganton, Berrytown &amp; Burke County</h3>
+          <p style="font-size:13.2px; color:var(--ink-muted); margin:4px 0 6px;">
+            Combining Rosenwald schools with NC HPO’s statewide survey reveals at least six distinct Burke County Black communities: <strong>Olive Hill / Morganton</strong> (509 W. Concord St.), <strong>Berrytown (East Drexel)</strong> (surveyed 1920s–70s Black neighborhood), the <strong>McElrath Chapel &amp; McElrath A.M.E. Church</strong> cluster, standing <strong>Willow Tree</strong> &amp; <strong>Canal/Corpening</strong> schools, <strong>Shiloh A.M.E. &amp; Rock Hill (Lake James)</strong>, and <strong>Israel Chapel A.M.E.</strong>
+          </p>
+          <a class="btn btn-sm" href="map.html#county=Burke">Explore Burke County on Map →</a>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <select id="cfFilter" aria-label="Filter discovered communities">
+            <option value="underdoc_clusters">Small-Town &amp; Rural Clusters Only (111)</option>
+            <option value="clusters_all">All Multi-Site Clusters (141)</option>
+            <option value="beacons_underdoc">Single-Site Rural Beacons (453)</option>
+            <option value="all">All 650 Discovered Communities</option>
+          </select>
+          <input type="search" id="cfSearch" placeholder="Search county, town, church (e.g. Burke, Wilkes, Old Fort)…" style="min-width:280px;" />
+        </div>
+        <span style="font-size:12.5px; color:var(--ink-muted);"><strong id="cfCount">0</strong> matching leads (showing top 40)</span>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Discovered Community / Lead</th>
+              <th>County &amp; Township</th>
+              <th>Pattern</th>
+              <th class="num">Sites</th>
+              <th class="num">Black Comm. $</th>
+              <th>Institutional Clues Found</th>
+              <th>Map</th>
+            </tr>
+          </thead>
+          <tbody id="cfBody">
+            <tr><td colspan="7" style="color:var(--ink-faint);">Loading discovered communities…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-label="12 Historic Black Neighborhood Profiles">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:10px;">
+        <div>
+          <h2 style="font-size:26px; margin-bottom:4px;">12 Historic Black Neighborhoods Across North Carolina</h2>
+          <p style="margin:0; color:var(--ink-muted); font-size:14px;">From Appalachian mountain hamlets to Piedmont redlined enclaves and Roanoke River plantation-belt crossroads. Click <strong>Explore on Map</strong> to jump directly there with HOLC Redlining and Green Book layers active.</p>
+        </div>
+      </div>
+
+      <div class="filter-pills" role="group" aria-label="Filter neighborhoods by type">
+        <button class="pill-btn active" data-kind="all" type="button">All 12 Neighborhoods</button>
+        <button class="pill-btn" data-kind="urban" type="button">Urban &amp; Mill-Town Enclaves (6)</button>
+        <button class="pill-btn" data-kind="rural" type="button">Rural Crossroads &amp; Freedmen’s Settlements (6)</button>
+      </div>
+
+      <div class="story-grid" id="storyGrid">
+        <p style="color:var(--ink-faint);">Loading historical neighborhood profiles…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>North Carolina Rosenwald Schools (1915–1932)</strong>
+        <p>Primary data: Fisk University Julius Rosenwald Fund Collection &amp; NC State Historic Preservation Office (Rosenwald, HOLC Redlining, and Green Book GIS layers).</p>
+      </div>
+      <div>
+        <p><a href="map.html">Statewide Map</a> · <a href="schools.html">All 818 School Files</a> · <a href="audit.html">Source Audit</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let allStories = [];
+    let schoolsById = {};
+    let currentKind = 'all';
+
+    function renderStories() {
+      const grid = document.getElementById('storyGrid');
+      const list = allStories.filter(nb => currentKind === 'all' || nb.kind === currentKind);
+
+      grid.innerHTML = list.map(nb => {
+        const linkedSchools = (nb.school_ids || []).map(id => schoolsById[id]).filter(Boolean);
+        // Find the first linked school that has a real 1920s archival photograph (or Fisk card scan)
+        let imgUrl = '';
+        let imgCap = '';
+        for (const sc of linkedSchools) {
+          if (sc.photos && sc.photos.length > 0 && sc.photos[0].large) {
+            imgUrl = sc.photos[0].large;
+            imgCap = `1920s–1930s Fisk Archive photo: ${sc.school_name} (${sc.county} Co.)`;
+            break;
+          }
+        }
+        if (!imgUrl && linkedSchools[0] && linkedSchools[0].card_large) {
+          imgUrl = linkedSchools[0].card_large;
+          imgCap = `Original Fisk Rosenwald Card: ${linkedSchools[0].school_name} (${linkedSchools[0].county} Co.)`;
+        }
+
+        const mediaHtml = imgUrl ? `
+          <div class="story-media">
+            <img src="${imgUrl}" alt="${imgCap}" loading="lazy" />
+            <div class="story-media-cap">${imgCap}</div>
+          </div>` : '';
+
+        const schoolBtns = linkedSchools.slice(0, 3).map(sc =>
+          `<a class="btn btn-sm" href="schools.html#${sc.id}">${sc.school_name}</a>`
+        ).join('');
+
+        return `
+          <article class="story-card ${nb.kind}" id="${nb.id}">
+            ${mediaHtml}
+            <div class="story-body">
+              <div class="story-kicker">${nb.kind === 'urban' ? 'Urban Black Neighborhood' : 'Rural Black Community'} · ${nb.region} · ${nb.county} County</div>
+              <h3>${nb.name}</h3>
+              <div class="story-headline">${nb.headline}</div>
+              <p>${nb.summary}</p>
+              <div class="why-box"><strong>Why it matters:</strong> ${nb.why_it_matters}</div>
+              <div class="story-actions">
+                <a class="btn btn-primary btn-sm" href="map.html#story=${nb.id}">Explore on Map →</a>
+                ${schoolBtns}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentKind = btn.dataset.kind;
+        document.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderStories();
+      });
+    });
+
+    async function initNeighborhoods() {
+      const [nbRes, scRes, clRes] = await Promise.all([
+        fetch('data/historic_neighborhoods.json'),
+        fetch('data/nc_rosenwald_schools.json'),
+        fetch('data/nc_discovered_communities.json')
+      ]);
+      allStories = await nbRes.json();
+      const scData = await scRes.json();
+      const clData = await clRes.json();
+      scData.schools.forEach(s => { schoolsById[s.id] = s; });
+
+      // Populate top 10 non-wealthy rural/town high-sacrifice schools (total cost >= $2,000)
+      const fmtUSD = n => '$' + Number(n || 0).toLocaleString('en-US');
+      const topSac = scData.schools
+        .filter(s => s.total_cost >= 2000 && s.black_contrib >= 400)
+        .sort((a, b) => b.black_pct - a.black_pct || b.black_contrib - a.black_contrib)
+        .slice(0, 10);
+      document.getElementById('sacrificeBody').innerHTML = topSac.map(sc => `
+        <tr>
+          <td><strong>${sc.school_name}</strong> <span style="color:var(--ink-muted);">(${sc.county} Co.)</span>${sc.is_church_anchored ? ' <span class="tag" style="background:#f3e8ff; color:#6b21a8; border-color:#d8b4fe;">Church</span>' : ''}</td>
+          <td>${sc.budget_label}</td>
+          <td class="num" style="font-weight:700; color:var(--black-community);">${fmtUSD(sc.black_contrib)}</td>
+          <td class="num"><span class="tag tag-crimson">${sc.black_pct}%</span></td>
+          <td class="num">${fmtUSD(sc.rosenwald_contrib)}</td>
+          <td class="num">${fmtUSD(sc.total_cost)}</td>
+          <td style="white-space:nowrap;"><a href="schools.html#${sc.id}">File</a> · <a href="map.html#school=${sc.id}">Map</a></td>
+        </tr>
+      `).join('');
+
+      // Populate Top 10 Leading Counties (Total Built vs. Standing Today)
+      const activeCounties = (scData.counties || []).filter(c => c.count > 0);
+      const topByTotal = [...activeCounties]
+        .sort((a, b) => b.count - a.count || b.black_contrib - a.black_contrib)
+        .slice(0, 10);
+      document.getElementById('leadersTotalList').innerHTML = topByTotal.map((c, i) => `
+        <li>
+          <span class="leader-rank">${i + 1}.</span>
+          <span><strong>${c.county}</strong> <span style="color:var(--ink-faint); font-size:12px;">(${c.extant} standing)</span></span>
+          <span class="leader-val">${c.count} schools</span>
+          <span class="leader-links"><a href="map.html#county=${encodeURIComponent(c.county)}">Map</a> · <a href="schools.html#county=${encodeURIComponent(c.county)}">Files</a></span>
+        </li>
+      `).join('');
+
+      const topByStanding = [...activeCounties]
+        .sort((a, b) => b.extant - a.extant || b.nr - a.nr || b.count - a.count)
+        .slice(0, 10);
+      document.getElementById('leadersStandingList').innerHTML = topByStanding.map((c, i) => `
+        <li>
+          <span class="leader-rank">${i + 1}.</span>
+          <span><strong>${c.county}</strong> <span style="color:var(--ink-faint); font-size:12px;">(of ${c.count}${c.nr > 0 ? ' · ' + c.nr + ' NR' : ''})</span></span>
+          <span class="leader-val" style="color:var(--extant);">${c.extant} standing</span>
+          <span class="leader-links"><a href="map.html#county=${encodeURIComponent(c.county)}">Map</a> · <a href="schools.html#county=${encodeURIComponent(c.county)}">Files</a></span>
+        </li>
+      `).join('');
+
+      // Community Finder interactive table
+      const cfFilter = document.getElementById('cfFilter');
+      const cfSearch = document.getElementById('cfSearch');
+      function renderCommunityFinder() {
+        const mode = cfFilter.value;
+        const q = cfSearch.value.trim().toLowerCase();
+        const matches = (clData.communities || []).filter(c => {
+          if (mode === 'underdoc_clusters' && !(c.type === 'cluster' && c.under_documented)) return false;
+          if (mode === 'clusters_all' && c.type !== 'cluster') return false;
+          if (mode === 'beacons_underdoc' && !(c.type === 'single_beacon' && c.under_documented)) return false;
+          if (q) {
+            const hay = `${c.label} ${c.county} ${(c.townships || []).join(' ')} ${(c.members || []).map(m => m.name + ' ' + m.location).join(' ')}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+        document.getElementById('cfCount').textContent = matches.length.toLocaleString();
+        document.getElementById('cfBody').innerHTML = matches.slice(0, 40).map(c => {
+          const patTag = c.type === 'cluster'
+            ? '<span class="tag tag-provisional">Cluster</span>'
+            : '<span class="tag tag-extant">Single Beacon</span>';
+          const clues = [];
+          if (c.rosenwald_count) clues.push(`${c.rosenwald_count} Rosenwald`);
+          if (c.aa_survey_count) clues.push(`${c.aa_survey_count} NC HPO Church/Site`);
+          if (c.greenbook_count) clues.push(`${c.greenbook_count} Green Book`);
+          if (c.marker_count) clues.push(`${c.marker_count} NC Marker`);
+          return `
+            <tr>
+              <td><strong>${c.label}</strong></td>
+              <td style="font-size:12.5px;">${c.county}${c.townships && c.townships.length ? '<br/><span style="color:var(--ink-faint);">' + c.townships.join(', ') + ' Twp.</span>' : ''}</td>
+              <td>${patTag}</td>
+              <td class="num"><strong>${c.total_traces}</strong></td>
+              <td class="num" style="color:var(--black-community); font-weight:600;">${c.black_contrib_total > 0 ? fmtUSD(c.black_contrib_total) : '—'}</td>
+              <td style="font-size:12.5px; color:var(--ink-muted);">${clues.join(' · ')}</td>
+              <td style="white-space:nowrap;"><a href="map.html#cluster=${c.id}">Inspect →</a></td>
+            </tr>`;
+        }).join('') || '<tr><td colspan="7" style="color:var(--ink-muted);">No matching communities found. Try switching the dropdown to All 650 Discovered Communities.</td></tr>';
+      }
+      cfFilter.addEventListener('change', renderCommunityFinder);
+      cfSearch.addEventListener('input', renderCommunityFinder);
+      renderCommunityFinder();
+
+      renderStories();
+
+      if (window.location.hash) {
+        const el = document.getElementById(window.location.hash.slice(1));
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    initNeighborhoods().catch(err => console.error('Neighborhoods init error:', err));
+  </script>
+</body>
+</html>

@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All 818 School Files — North Carolina Rosenwald Schools (1915–1932)</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .filter-bar {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px 12px;
+      align-items: end;
+    }
+    .filter-bar label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .filter-bar input[type="search"], .filter-bar select { width: 100%; }
+    .filter-toggles {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      align-items: center;
+      padding-top: 6px;
+      border-top: 1px solid var(--rule);
+      font-size: 13px;
+    }
+    .filter-toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .files-split {
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .school-list-panel {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 150px);
+      position: sticky;
+      top: 76px;
+    }
+    .list-header {
+      padding: 11px 14px;
+      background: var(--paper-alt);
+      border-bottom: 1px solid var(--rule);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .school-list {
+      overflow-y: auto;
+      flex: 1;
+    }
+    .school-row {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--rule);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .school-row:hover { background: #faf6ee; }
+    .school-row.selected {
+      background: #f5ecdc;
+      border-left: 4px solid var(--accent);
+      padding-left: 10px;
+    }
+    .sr-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .sr-name { font-family: var(--serif); font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .sr-cost { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sr-meta { font-size: 12px; color: var(--ink-muted); margin: 2px 0 6px; }
+    .sr-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+
+    /* Detail dossier */
+    .dossier-panel {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+      min-height: 520px;
+    }
+    .dossier-kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .dossier-title { font-size: 30px; margin-bottom: 8px; }
+    .dossier-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 20px;
+    }
+    .meta-cell span {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-faint);
+      font-weight: 700;
+    }
+    .meta-cell strong { font-size: 14.5px; color: var(--ink); }
+
+    .money-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+    .money-box {
+      border: 1px solid var(--rule);
+      border-left: 4px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      background: #fff;
+    }
+    .money-box.black { border-left-color: var(--black-community); }
+    .money-box.ros { border-left-color: var(--rosenwald); }
+    .money-box.pub { border-left-color: var(--public-funds); }
+    .money-box.wht { border-left-color: var(--white-contrib); }
+    .money-box .m-label { font-size: 11.5px; color: var(--ink-muted); font-weight: 600; }
+    .money-box .m-val { font-family: var(--serif); font-size: 21px; font-weight: 700; line-height: 1.2; }
+    .money-box .m-pct { font-size: 12px; color: var(--ink-faint); }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 12px 0 20px;
+    }
+    .gallery-item {
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--paper);
+      text-decoration: none;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+    }
+    .gallery-item img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      display: block;
+      background: var(--paper-alt);
+    }
+    .gallery-item .g-cap {
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--rule);
+      margin: 22px 0;
+    }
+
+    @media (max-width: 920px) {
+      .files-split { grid-template-columns: 1fr; }
+      .school-list-panel { position: static; max-height: 360px; }
+      .dossier-panel { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="method-ribbon">
+    <span><strong>Primary-Source Dossiers:</strong> Every file reproduces verbatim Fisk University Rosenwald Fund card metadata and links directly to original card scans, photographs, and NC HPO survey records.</span>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-kicker">North Carolina Digital History Archive · 1915–1932</span>
+        <span class="brand-title">North Carolina Rosenwald Schools</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="map.html">Statewide Map</a>
+        <a href="neighborhoods.html">Black Neighborhoods</a>
+        <a href="architecture.html">3D School Models</a>
+        <a href="schools.html" class="active">All 818 School Files</a>
+        <a href="funding.html">Funding &amp; Counties</a>
+        <a href="audit.html">Source Audit</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-wide">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:14px;">
+      <div>
+        <h1 style="font-size:30px; margin-bottom:4px;">All 818 North Carolina Rosenwald School Files</h1>
+        <p style="margin:0; color:var(--ink-muted); font-size:14px;">Select any school on the left to inspect its Fisk card, funding breakdown, 1920s–1930s photographs, and NC HPO preservation record.</p>
+      </div>
+      <a href="nc_rosenwald_schools.csv" class="btn btn-sm" download>Download Full CSV</a>
+    </div>
+
+    <section class="filter-bar" aria-label="Filter school files">
+      <div>
+        <label for="sQuery">Search Name, County, Address</label>
+        <input type="search" id="sQuery" placeholder="e.g. Hickstown, Halifax, Russell…" />
+      </div>
+      <div>
+        <label for="sCounty">County</label>
+        <select id="sCounty"><option value="">All 93 Counties</option></select>
+      </div>
+      <div>
+        <label for="sStatus">Surviving Status</label>
+        <select id="sStatus">
+          <option value="all">All Statuses</option>
+          <option value="extant">Standing / Extant (150)</option>
+          <option value="nr">National Register Only (33)</option>
+          <option value="demolished">Demolished / Gone (282)</option>
+          <option value="unknown">Status Unverified (386)</option>
+        </select>
+      </div>
+      <div>
+        <label for="sStruct">Structure</label>
+        <select id="sStruct">
+          <option value="all">All Structures</option>
+          <option value="School">School (781)</option>
+          <option value="Industrial Shop">Industrial Shop (20)</option>
+          <option value="Teacher Home">Teacher Home (17)</option>
+        </select>
+      </div>
+      <div>
+        <label for="sSort">Sort By</label>
+        <select id="sSort">
+          <option value="county">County &amp; Name (A–Z)</option>
+          <option value="black_desc">Black Community $ (High → Low)</option>
+          <option value="black_pct_desc">Black Community % (High → Low)</option>
+          <option value="cost_desc">Total Cost (High → Low)</option>
+          <option value="year_asc">Earliest Budget Year</option>
+          <option value="teacher_desc">Largest School (Teachers)</option>
+        </select>
+      </div>
+
+      <div class="filter-toggles">
+        <label><input type="checkbox" id="sOnlyPhoto" /> Has 1920s–1930s Photo (540)</label>
+        <label><input type="checkbox" id="sOnlyBlackBeat" /> Black Community $ &gt; Rosenwald Grant (295)</label>
+        <label><input type="checkbox" id="sOnlyNRPDF" /> Has National Register PDF / HPO Link</label>
+        <button class="btn btn-sm" id="sResetBtn" type="button" style="margin-left:auto;">Reset Filters</button>
+      </div>
+    </section>
+
+    <div class="files-split">
+      <aside class="school-list-panel" aria-label="Filtered school list">
+        <div class="list-header">
+          <span><strong id="matchCount">0</strong> matching school files</span>
+          <span style="font-size:12px; color:var(--ink-faint);" id="listHint">Click any row</span>
+        </div>
+        <div class="school-list" id="schoolList"></div>
+      </aside>
+
+      <article class="dossier-panel" id="dossierPanel" aria-live="polite">
+        <p style="color:var(--ink-faint);">Loading North Carolina Rosenwald School archive…</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const fmtUSD = n => '$' + Number(n || 0).toLocaleString('en-US');
+
+    let allSchools = [];
+    let filtered = [];
+    let selectedId = null;
+
+    const els = {
+      q: document.getElementById('sQuery'),
+      county: document.getElementById('sCounty'),
+      status: document.getElementById('sStatus'),
+      struct: document.getElementById('sStruct'),
+      sort: document.getElementById('sSort'),
+      onlyPhoto: document.getElementById('sOnlyPhoto'),
+      onlyBlackBeat: document.getElementById('sOnlyBlackBeat'),
+      onlyNRPDF: document.getElementById('sOnlyNRPDF'),
+      matchCount: document.getElementById('matchCount'),
+      list: document.getElementById('schoolList'),
+      dossier: document.getElementById('dossierPanel')
+    };
+
+    function statusTag(sc) {
+      if (sc.hpo && sc.hpo.status_code === 'NR') return '<span class="tag tag-nr">National Register (Extant)</span>';
+      if (sc.status_group === 'extant') return `<span class="tag tag-extant">${sc.status_label}</span>`;
+      if (sc.status_group === 'demolished') return `<span class="tag tag-demolished">${sc.status_label}</span>`;
+      return '<span class="tag tag-unknown">Status Unverified</span>';
+    }
+
+    function renderDossier(sc) {
+      if (!sc) {
+        els.dossier.innerHTML = '<p style="color:var(--ink-muted);">No matching school selected. Adjust your filters on the left.</p>';
+        return;
+      }
+      selectedId = sc.id;
+      if (window.location.hash !== '#' + sc.id) {
+        history.replaceState(null, '', '#' + sc.id);
+      }
+
+      document.querySelectorAll('.school-row').forEach(r => r.classList.toggle('selected', r.dataset.id === sc.id));
+
+      const doubleTaxNote = sc.black_exceeds_rosenwald
+        ? `<div class="callout" style="margin:12px 0 16px;"><strong>Black Community Outspent the Rosenwald Fund:</strong> Local Black residents contributed <strong>${fmtUSD(sc.black_contrib)}</strong> (${sc.black_pct}% of total cost)—<strong>${fmtUSD(sc.black_contrib - sc.rosenwald_contrib)} more</strong> than the Julius Rosenwald Fund’s ${fmtUSD(sc.rosenwald_contrib)} grant.</div>`
+        : (sc.black_contrib >= sc.rosenwald_contrib && sc.rosenwald_contrib > 0
+          ? `<div class="callout note" style="margin:12px 0 16px;"><strong>Matched the Rosenwald Fund:</strong> Local Black residents matched the Julius Rosenwald Fund grant dollar-for-dollar at <strong>${fmtUSD(sc.black_contrib)}</strong>.</div>`
+          : '');
+
+      // Photos & digitized card
+      let mediaHtml = '<div class="gallery-grid">';
+      if (sc.card_thumb || sc.card_large) {
+        mediaHtml += `
+          <a class="gallery-item" href="${sc.fisk_url}" target="_blank" rel="noopener">
+            <img src="${sc.card_large || sc.card_thumb}" alt="Digitized Rosenwald Fund School Card for ${sc.school_name}" loading="lazy" />
+            <div class="g-cap"><strong>Original Fisk School Card</strong><br/>Identifier: ${sc.identifier} · Open at Fisk ↗</div>
+          </a>`;
+      }
+      for (const ph of (sc.photos || [])) {
+        mediaHtml += `
+          <a class="gallery-item" href="${ph.url}" target="_blank" rel="noopener">
+            <img src="${ph.large || ph.thumb}" alt="${ph.description || sc.school_name}" loading="lazy" />
+            <div class="g-cap"><strong>1920s–1930s Archival Photo</strong><br/>${ph.description || 'Fisk University Archive'} · View ↗</div>
+          </a>`;
+      }
+      if (sc.hpo && sc.hpo.photo_link && sc.hpo.photo_link.startsWith('http')) {
+        mediaHtml += `
+          <a class="gallery-item" href="${sc.hpo.photo_link}" target="_blank" rel="noopener">
+            <img src="${sc.hpo.photo_link}" alt="NC HPO survey photograph of ${sc.school_name}" loading="lazy" onerror="this.closest('.gallery-item').style.display='none'" />
+            <div class="g-cap"><strong>NC HPO Survey Photograph</strong><br/>Site ${sc.hpo.site_id} · NC State Archives ↗</div>
+          </a>`;
+      }
+      mediaHtml += '</div>';
+
+      // NC HPO section
+      let hpoHtml = '';
+      if (sc.hpo) {
+        const h = sc.hpo;
+        const nrLink = h.link_path && h.link_path.startsWith('http')
+          ? `<a class="btn btn-primary btn-sm" href="${h.link_path}" target="_blank" rel="noopener">Read National Register PDF ↗</a>` : '';
+        const locLink = h.local_link && h.local_link.startsWith('http')
+          ? `<a class="btn btn-sm" href="${h.local_link}" target="_blank" rel="noopener">NC HPO Report / Local Link ↗</a>` : '';
+        hpoHtml = `
+          <hr class="section-divider" />
+          <h3>NC State Historic Preservation Office Survey Record</h3>
+          <div class="meta-grid">
+            <div class="meta-cell"><span>HPO Site Name</span><strong>${h.site_name}</strong></div>
+            <div class="meta-cell"><span>HPO Site ID</span><strong>${h.site_id || 'Unnumbered'}</strong></div>
+            <div class="meta-cell"><span>Status Code</span><strong>${h.status_code} (${sc.status_label})</strong></div>
+            <div class="meta-cell"><span>Township / Quad</span><strong>${[h.township, h.quad].filter(Boolean).join(' · ') || '—'}</strong></div>
+            ${h.location ? `<div class="meta-cell" style="grid-column:1 / -1;"><span>Location / Road</span><strong>${h.location}</strong></div>` : ''}
+            ${h.description ? `<div class="meta-cell" style="grid-column:1 / -1;"><span>Architectural Description</span><strong>${h.description}</strong></div>` : ''}
+            ${h.year_nr ? `<div class="meta-cell"><span>National Register Year</span><strong>${h.year_nr}</strong></div>` : ''}
+            ${h.year_sl ? `<div class="meta-cell"><span>Study List Year</span><strong>${h.year_sl}</strong></div>` : ''}
+            ${h.year_survey ? `<div class="meta-cell"><span>Last Surveyed</span><strong>${h.year_survey}</strong></div>` : ''}
+          </div>
+          ${h.notes ? `<p style="font-size:13.5px; color:var(--ink-muted);"><strong>HPO Notes:</strong> ${h.notes}</p>` : ''}
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">${nrLink}${locLink}</div>
+        `;
+      } else {
+        hpoHtml = `
+          <hr class="section-divider" />
+          <h3>Preservation &amp; Location Status</h3>
+          <div class="callout warn">
+            <strong>Not yet matched in NC HPO’s Rosenwald GIS layer.</strong> ${sc.geo_note}. Many demolished rural schools or renamed buildings have not yet been field-surveyed or linked to Fisk card titles by the State Historic Preservation Office.
+          </div>
+        `;
+      }
+
+      // Transportation applications
+      let transHtml = '';
+      if (sc.transport_apps && sc.transport_apps.length > 0) {
+        transHtml = `
+          <hr class="section-divider" />
+          <h3>Rosenwald School Bus / Transportation Applications (${sc.transport_apps.length})</h3>
+          <ul style="font-size:14px; padding-left:20px;">
+            ${sc.transport_apps.map(t => `<li><a href="${t.url}" target="_blank" rel="noopener">${t.description || 'Transportation application'} ↗</a></li>`).join('')}
+          </ul>
+        `;
+      }
+
+      // Durham NCC Digital cross-links
+      let localHtml = '';
+      if (sc.local_archives && sc.local_archives.length > 0) {
+        localHtml = `
+          <hr class="section-divider" />
+          <h3>Local Archive Cross-Links (Durham County Library NCC Digital)</h3>
+          <ul style="font-size:14px; padding-left:20px;">
+            ${sc.local_archives.map(a => `<li><a href="${a.url}" target="_blank" rel="noopener">${a.title} ↗</a> <span style="color:var(--ink-faint);">(${a.source})</span></li>`).join('')}
+          </ul>
+        `;
+      }
+
+      els.dossier.innerHTML = `
+        <div class="dossier-kicker">${sc.county} County, North Carolina · Fisk ID #${sc.fisk_id}</div>
+        <h2 class="dossier-title">${sc.school_name}</h2>
+        <div class="dossier-tags">
+          ${statusTag(sc)}
+          <span class="tag ${sc.geo_precision === 'exact_hpo' ? 'tag-exact' : 'tag-approx'}">
+            ${sc.geo_precision === 'exact_hpo' ? 'Exact NC HPO Coordinates' : (sc.geo_precision === 'community_place' ? 'Community Approx.' : 'County Approx.')}
+          </span>
+          <span class="tag tag-unknown">${sc.structure_type}</span>
+          ${sc.photo_count > 0 ? `<span class="tag tag-provisional">${sc.photo_count} Archival Photo${sc.photo_count > 1 ? 's' : ''}</span>` : ''}
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px;">
+          <a class="btn btn-primary btn-sm" href="${sc.fisk_url}" target="_blank" rel="noopener">Open Original Card at Fisk University ↗</a>
+          <a class="btn btn-sm" href="map.html#school=${sc.id}">Locate on Statewide Map →</a>
+          <a class="btn btn-sm" href="map.html#county=${encodeURIComponent(sc.county)}">View All ${sc.county} County Schools</a>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-cell"><span>Budget Year (Fisk)</span><strong>${sc.year_raw || 'Unknown'}</strong></div>
+          <div class="meta-cell"><span>Teacher Type</span><strong>${sc.teacher_raw ? sc.teacher_raw + '-teacher' : 'Not recorded'}</strong></div>
+          <div class="meta-cell"><span>Acreage</span><strong>${sc.acreage_raw ? sc.acreage_raw + ' acres' : 'Not recorded'}</strong></div>
+          <div class="meta-cell"><span>Application / Item #</span><strong>${[sc.application_number, sc.item_number].filter(Boolean).join(' / ') || '—'}</strong></div>
+        </div>
+
+        <h3>Construction Cost &amp; Funding Breakdown</h3>
+        <div class="funding-bar tall" role="img" aria-label="Funding split for ${sc.school_name}">
+          <div class="seg-black" style="width:${sc.black_pct}%" title="Black Community: ${fmtUSD(sc.black_contrib)}"></div>
+          <div class="seg-rosenwald" style="width:${sc.rosenwald_pct}%" title="Rosenwald Fund: ${fmtUSD(sc.rosenwald_contrib)}"></div>
+          <div class="seg-public" style="width:${sc.public_pct}%" title="Public Funds: ${fmtUSD(sc.public_contrib)}"></div>
+          <div class="seg-white" style="width:${sc.white_pct}%" title="White Contributions: ${fmtUSD(sc.white_contrib)}"></div>
+        </div>
+        <div class="money-grid">
+          <div class="money-box black">
+            <div class="m-label">Black Community</div>
+            <div class="m-val">${fmtUSD(sc.black_contrib)}</div>
+            <div class="m-pct">${sc.black_pct}% of total${sc.black_present ? '' : ' (blank on card)'}</div>
+          </div>
+          <div class="money-box ros">
+            <div class="m-label">Rosenwald Fund</div>
+            <div class="m-val">${fmtUSD(sc.rosenwald_contrib)}</div>
+            <div class="m-pct">${sc.rosenwald_pct}% of total</div>
+          </div>
+          <div class="money-box pub">
+            <div class="m-label">Public Tax Funds</div>
+            <div class="m-val">${fmtUSD(sc.public_contrib)}</div>
+            <div class="m-pct">${sc.public_pct}% of total${sc.public_present ? '' : ' (blank on card)'}</div>
+          </div>
+          <div class="money-box wht">
+            <div class="m-label">White Contributions</div>
+            <div class="m-val">${fmtUSD(sc.white_contrib)}</div>
+            <div class="m-pct">${sc.white_pct}% of total${sc.white_present ? '' : ' (none recorded)'}</div>
+          </div>
+          <div class="money-box">
+            <div class="m-label">Total Cost (Card)</div>
+            <div class="m-val">${fmtUSD(sc.total_cost)}</div>
+            <div class="m-pct">Fisk card total</div>
+          </div>
+        </div>
+        ${doubleTaxNote}
+
+        <hr class="section-divider" />
+        <h3>Digitized School Card &amp; Archival Photographs</h3>
+        ${mediaHtml}
+
+        ${hpoHtml}
+        ${transHtml}
+        ${localHtml}
+
+        <hr class="section-divider" />
+        <p style="font-size:12.5px; color:var(--ink-faint); margin:0;">
+          <strong>Provenance:</strong> Fisk University Julius Rosenwald Fund Collection, item <code>${sc.identifier}</code> (API ID ${sc.fisk_id}). ${sc.description ? sc.description + '.' : ''} Coordinates (${sc.lat}, ${sc.lon}): ${sc.geo_note}.
+        </p>
+      `;
+    }
+
+    function applyFilters() {
+      const q = els.q.value.trim().toLowerCase();
+      const county = els.county.value;
+      const status = els.status.value;
+      const struct = els.struct.value;
+      const sort = els.sort.value;
+      const onlyPhoto = els.onlyPhoto.checked;
+      const onlyBlackBeat = els.onlyBlackBeat.checked;
+      const onlyNRPDF = els.onlyNRPDF.checked;
+
+      filtered = allSchools.filter(sc => {
+        if (county && sc.county !== county) return false;
+        if (status === 'extant' && sc.status_group !== 'extant') return false;
+        if (status === 'nr' && !(sc.hpo && sc.hpo.status_code === 'NR')) return false;
+        if (status === 'demolished' && sc.status_group !== 'demolished') return false;
+        if (status === 'unknown' && sc.status_group !== 'unknown') return false;
+        if (struct !== 'all' && sc.structure_type !== struct) return false;
+        if (onlyPhoto && sc.photo_count === 0) return false;
+        if (onlyBlackBeat && !sc.black_exceeds_rosenwald) return false;
+        if (onlyNRPDF && !(sc.hpo && (sc.hpo.link_path || sc.hpo.local_link))) return false;
+        if (q) {
+          const hay = `${sc.school_name} ${sc.county} ${sc.year_raw} ${sc.identifier} ${sc.hpo ? sc.hpo.site_name + ' ' + sc.hpo.location + ' ' + sc.hpo.site_id : ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sort === 'county') filtered.sort((a, b) => a.county.localeCompare(b.county) || a.school_name.localeCompare(b.school_name));
+      else if (sort === 'black_desc') filtered.sort((a, b) => b.black_contrib - a.black_contrib);
+      else if (sort === 'black_pct_desc') filtered.sort((a, b) => b.black_pct - a.black_pct || b.black_contrib - a.black_contrib);
+      else if (sort === 'cost_desc') filtered.sort((a, b) => b.total_cost - a.total_cost);
+      else if (sort === 'year_asc') filtered.sort((a, b) => (a.primary_year || 9999) - (b.primary_year || 9999) || a.county.localeCompare(b.county));
+      else if (sort === 'teacher_desc') filtered.sort((a, b) => (b.teacher_num || 0) - (a.teacher_num || 0) || b.total_cost - a.total_cost);
+
+      els.matchCount.textContent = filtered.length.toLocaleString();
+
+      els.list.innerHTML = filtered.map(sc => {
+        const isSel = sc.id === selectedId ? ' selected' : '';
+        const stMini = sc.hpo && sc.hpo.status_code === 'NR'
+          ? '<span class="tag tag-nr">NR</span>'
+          : sc.status_group === 'extant'
+            ? '<span class="tag tag-extant">Standing</span>'
+            : sc.status_group === 'demolished'
+              ? '<span class="tag tag-demolished">Gone</span>' : '';
+        const phMini = sc.photo_count > 0 ? `<span class="tag tag-provisional">${sc.photo_count} photo${sc.photo_count > 1 ? 's' : ''}</span>` : '';
+        const blkMini = sc.black_exceeds_rosenwald ? '<span class="tag tag-crimson">Black $ &gt; Ros.</span>' : '';
+        return `
+          <div class="school-row${isSel}" data-id="${sc.id}" tabindex="0" role="button">
+            <div class="sr-top">
+              <span class="sr-name">${sc.school_name}</span>
+              <span class="sr-cost">${fmtUSD(sc.total_cost)}</span>
+            </div>
+            <div class="sr-meta">${sc.county} Co. · ${sc.budget_label} · ${sc.teacher_raw || '?'}-teacher · Black: ${fmtUSD(sc.black_contrib)}</div>
+            <div class="funding-bar mini">
+              <div class="seg-black" style="width:${sc.black_pct}%"></div>
+              <div class="seg-rosenwald" style="width:${sc.rosenwald_pct}%"></div>
+              <div class="seg-public" style="width:${sc.public_pct}%"></div>
+              <div class="seg-white" style="width:${sc.white_pct}%"></div>
+            </div>
+            <div class="sr-badges">${stMini}${phMini}${blkMini}</div>
+          </div>`;
+      }).join('');
+
+      els.list.querySelectorAll('.school-row').forEach(row => {
+        row.addEventListener('click', () => {
+          const sc = filtered.find(x => x.id === row.dataset.id);
+          if (sc) renderDossier(sc);
+        });
+        row.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            row.click();
+          }
+        });
+      });
+
+      const keep = filtered.find(x => x.id === selectedId);
+      renderDossier(keep || filtered[0] || null);
+    }
+
+    ['q', 'county', 'status', 'struct', 'sort', 'onlyPhoto', 'onlyBlackBeat', 'onlyNRPDF'].forEach(k => {
+      els[k].addEventListener('input', applyFilters);
+      els[k].addEventListener('change', applyFilters);
+    });
+
+    document.getElementById('sResetBtn').addEventListener('click', () => {
+      els.q.value = '';
+      els.county.value = '';
+      els.status.value = 'all';
+      els.struct.value = 'all';
+      els.sort.value = 'county';
+      els.onlyPhoto.checked = false;
+      els.onlyBlackBeat.checked = false;
+      els.onlyNRPDF.checked = false;
+      applyFilters();
+    });
+
+    async function initSchools() {
+      const res = await fetch('data/nc_rosenwald_schools.json');
+      const data = await res.json();
+      allSchools = data.schools;
+
+      data.counties
+        .filter(c => c.count > 0)
+        .sort((a, b) => a.county.localeCompare(b.county))
+        .forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.county;
+          opt.textContent = `${c.county} (${c.count})`;
+          els.county.appendChild(opt);
+        });
+
+      const hash = window.location.hash.replace(/^#/, '');
+      if (hash.startsWith('county=')) {
+        els.county.value = decodeURIComponent(hash.slice(7));
+      } else if (hash) {
+        selectedId = hash;
+      }
+
+      applyFilters();
+
+      if (selectedId) {
+        const el = els.list.querySelector(`.school-row[data-id="${selectedId}"]`);
+        if (el) el.scrollIntoView({ block: 'center' });
+      }
+    }
+
+    initSchools().catch(err => console.error('Failed to load schools:', err));
+  </script>
+</body>
+</html>

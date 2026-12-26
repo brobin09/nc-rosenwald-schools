@@ -161,31 +161,79 @@
     }
     #map { width: 100%; height: 100%; min-height: 520px; background: #e8e4da; }
 
-    .basemap-bar {
+    .basemap-menu-wrap {
       position: absolute;
       top: 12px;
       right: 12px;
-      z-index: 600;
-      display: flex;
-      background: rgba(255, 253, 249, 0.96);
+      z-index: 650;
+    }
+    .basemap-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 253, 249, 0.97);
       border: 1px solid var(--rule-strong);
       border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-    .basemap-btn {
-      border: none;
-      background: transparent;
-      padding: 7px 11px;
+      padding: 8px 13px;
       font-family: var(--sans);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
       cursor: pointer;
-      border-right: 1px solid var(--rule);
+      box-shadow: var(--shadow);
     }
-    .basemap-btn:last-child { border-right: none; }
-    .basemap-btn.active { background: var(--ink); color: #fff; }
+    .basemap-trigger:hover { background: var(--paper-alt); border-color: var(--accent); }
+    .basemap-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 285px;
+      max-height: 74vh;
+      overflow-y: auto;
+      background: rgba(255, 253, 249, 0.98);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      box-shadow: 0 6px 24px rgba(31, 29, 26, 0.16);
+      padding: 8px;
+    }
+    .basemap-panel.open { display: block; }
+    .bm-section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-faint);
+      padding: 6px 8px 4px;
+    }
+    .bm-option {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 8px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      cursor: pointer;
+      font-family: var(--sans);
+      color: var(--ink);
+    }
+    .bm-option:hover { background: var(--paper-alt); }
+    .bm-option.active {
+      background: #f5ecdc;
+      border-color: var(--accent);
+    }
+    .bm-chip {
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      border: 1px solid rgba(31, 29, 26, 0.25);
+      flex-shrink: 0;
+    }
+    .bm-text strong { display: block; font-size: 12.5px; line-height: 1.2; }
+    .bm-text span { display: block; font-size: 11px; color: var(--ink-muted); line-height: 1.3; }
 
     .map-legend {
       position: absolute;
@@ -529,10 +577,53 @@
 
     <section class="map-stage" aria-label="Interactive North Carolina Rosenwald Schools map">
       <div id="map"></div>
-      <div class="basemap-bar" role="group" aria-label="Basemap switcher">
-        <button class="basemap-btn active" data-bm="streets" type="button">Modern Streets</button>
-        <button class="basemap-btn" data-bm="satellite" type="button">Satellite Aerial</button>
-        <button class="basemap-btn" data-bm="topo" type="button">USGS Topo</button>
+      <div class="basemap-menu-wrap" id="basemapWrap">
+        <button class="basemap-trigger" id="basemapTrigger" type="button" aria-expanded="false" aria-haspopup="true">
+          <span>Map Tiles:</span>
+          <span id="basemapActiveName" style="color:var(--accent);">Clean Streets</span>
+          <span>▾</span>
+        </button>
+        <div class="basemap-panel" id="basemapPanel" role="menu" aria-label="Choose map tile style">
+          <div class="bm-section-label">Editorial &amp; Street Maps</div>
+          <button class="bm-option active" data-bm="voyager" data-label="Clean Streets" type="button">
+            <span class="bm-chip" style="background:linear-gradient(135deg,#f4f2eb 50%,#d9e5d6 50%);"></span>
+            <span class="bm-text"><strong>Clean Modern Streets</strong><span>CartoDB Voyager · Balanced roads &amp; towns</span></span>
+          </button>
+          <button class="bm-option" data-bm="positron" data-label="Archival Light" type="button">
+            <span class="bm-chip" style="background:linear-gradient(135deg,#f2f2f0 55%,#e0e0dc 55%);"></span>
+            <span class="bm-text"><strong>Archival Light Canvas</strong><span>CartoDB Positron · Best for data &amp; clusters</span></span>
+          </button>
+          <button class="bm-option" data-bm="natgeo" data-label="Editorial Atlas" type="button">
+            <span class="bm-chip" style="background:linear-gradient(135deg,#ece5d1 50%,#c6d8be 50%);"></span>
+            <span class="bm-text"><strong>Editorial Atlas</strong><span>Esri NatGeo · Warm rivers, ridges &amp; counties</span></span>
+          </button>
+          <button class="bm-option" data-bm="osm" data-label="OSM Detailed" type="button">
+            <span class="bm-chip" style="background:linear-gradient(135deg,#f7f3e4 50%,#f4c78d 50%);"></span>
+            <span class="bm-text"><strong>Detailed Local Streets</strong><span>OpenStreetMap · Rural lanes, churches &amp; creeks</span></span>
+          </button>
+          <button class="bm-option" data-bm="dark" data-label="Dark Archive" type="button">
+            <span class="bm-chip" style="background:linear-gradient(135deg,#22252a 55%,#343a42 55%);"></span>
+            <span class="bm-text"><strong>Dark High-Contrast</strong><span>CartoDB Dark · Makes clusters &amp; HOLC pop</span></span>
+          </button>
+
+          <div class="bm-section-label" style="border-top:1px solid var(--rule); margin-top:4px; padding-top:8px;">Aerial &amp; Terrain Maps</div>
+          <button class="bm-option" data-bm="hybrid" data-label="Satellite + Labels" type="button">
+            <span class="bm-chip" style="background:linear-gradient(135deg,#2d4732 55%,#5b6d52 55%);"></span>
+            <span class="bm-text"><strong>Satellite + Street Labels</strong><span>Esri Aerial Hybrid · Spot standing buildings</span></span>
+          </button>
+          <button class="bm-option" data-bm="satellite" data-label="Satellite Pure" type="button">
+            <span class="bm-chip" style="background:linear-gradient(135deg,#1f3524 50%,#3d4f38 50%);"></span>
+            <span class="bm-text"><strong>Pure Satellite Aerial</strong><span>Esri Imagery · Uncluttered aerial view</span></span>
+          </button>
+          <button class="bm-option" data-bm="topo" data-label="USGS Topo" type="button">
+            <span class="bm-chip" style="background:linear-gradient(135deg,#edf2e2 50%,#d2dec1 50%);"></span>
+            <span class="bm-text"><strong>USGS Topographic</strong><span>Elevation contours, creeks &amp; crossroads</span></span>
+          </button>
+          <button class="bm-option" data-bm="relief" data-label="Shaded Relief" type="button">
+            <span class="bm-chip" style="background:linear-gradient(135deg,#dfd8c8 50%,#b4aa94 50%);"></span>
+            <span class="bm-text"><strong>Shaded Relief + Labels</strong><span>Mountains, foothills &amp; river valleys</span></span>
+          </button>
+        </div>
       </div>
       <div class="map-legend" id="mapLegend"></div>
     </section>
@@ -545,10 +636,37 @@
     const map = L.map('map', { center: [35.55, -79.35], zoom: 7, preferCanvas: true });
 
     const basemaps = {
-      streets: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      voyager: L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        subdomains: 'abcd', maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+      }),
+      positron: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        subdomains: 'abcd', maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+      }),
+      natgeo: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 16,
+        attribution: 'Tiles &copy; Esri — National Geographic, DeLorme, NAVTEQ'
+      }),
+      osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; OpenStreetMap contributors'
       }),
+      dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        subdomains: 'abcd', maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+      }),
+      hybrid: L.layerGroup([
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
+        }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19, opacity: 0.85
+        }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19
+        })
+      ]),
       satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 19,
         attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
@@ -556,17 +674,44 @@
       topo: L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 16,
         attribution: 'USGS National Map Topo'
-      })
+      }),
+      relief: L.layerGroup([
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 13, attribution: 'Relief &copy; Esri'
+        }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 13
+        })
+      ])
     };
-    let activeBasemap = basemaps.streets.addTo(map);
+    let activeBasemap = basemaps.voyager.addTo(map);
 
-    document.querySelectorAll('.basemap-btn').forEach(btn => {
+    const bmTrigger = document.getElementById('basemapTrigger');
+    const bmPanel = document.getElementById('basemapPanel');
+    const bmActiveName = document.getElementById('basemapActiveName');
+
+    bmTrigger.addEventListener('click', e => {
+      e.stopPropagation();
+      const open = bmPanel.classList.toggle('open');
+      bmTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', e => {
+      if (!document.getElementById('basemapWrap').contains(e.target)) {
+        bmPanel.classList.remove('open');
+        bmTrigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.querySelectorAll('.bm-option').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.bm;
         if (!basemaps[key]) return;
         map.removeLayer(activeBasemap);
         activeBasemap = basemaps[key].addTo(map);
-        document.querySelectorAll('.basemap-btn').forEach(b => b.classList.toggle('active', b === btn));
+        bmActiveName.textContent = btn.dataset.label || key;
+        document.querySelectorAll('.bm-option').forEach(b => b.classList.toggle('active', b === btn));
+        bmPanel.classList.remove('open');
+        bmTrigger.setAttribute('aria-expanded', 'false');
       });
     });
 

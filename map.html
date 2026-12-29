@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Statewide Map — North Carolina Rosenwald Schools (1915–1932)</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
   <link rel="stylesheet" href="style.css" />
   <style>
     html, body { height: 100%; }
@@ -74,21 +75,36 @@
     .guide-step p { margin: 0 0 8px; color: var(--ink-muted); font-size: 12.5px; line-height: 1.5; }
     .guide-step p:last-child { margin-bottom: 0; }
 
-    .context-toggles {
-      background: #f5efe2;
-      border: 1px solid var(--rule-strong);
-      border-radius: var(--radius);
-      padding: 10px 12px;
-      margin-bottom: 12px;
+    .context-toggles { margin-bottom: 14px; }
+    .context-toggles-title { font-family: var(--serif, Georgia, serif); font-size: 15px; font-weight: 700; color: var(--ink); }
+    .context-toggles-hint { font-size: 11.5px; color: var(--ink-muted); margin: 2px 0 8px; }
+    .layer-list { background: var(--card); border: 1px solid var(--rule-strong); border-radius: 10px; overflow: hidden; }
+    .layer-row { display: flex; align-items: center; gap: 10px; padding: 8px 11px; cursor: pointer; }
+    .layer-row + .layer-row { border-top: 1px solid var(--rule); }
+    .layer-row:hover { background: var(--paper-alt); }
+    .layer-key { width: 12px; height: 12px; flex-shrink: 0; border-radius: 50%; background: var(--k); }
+    .layer-key.ring { background: transparent; border: 2px dashed var(--k); width: 13px; height: 13px; }
+    .layer-key.square { border-radius: 3px; }
+    .layer-key.diamond { border-radius: 1px; width: 9px; height: 9px; margin: 0 1.5px; transform: rotate(45deg); }
+    .layer-text { flex: 1; min-width: 0; line-height: 1.3; }
+    .layer-text strong { display: block; font-size: 12.5px; color: var(--ink); }
+    .layer-text span { display: block; font-size: 11px; color: var(--ink-muted); }
+    .layer-row input {
+      appearance: none; -webkit-appearance: none; flex-shrink: 0; position: relative; cursor: pointer;
+      width: 30px; height: 17px; margin: 0; border-radius: 9px; background: #cfc8b8; transition: background .15s;
     }
-    .context-toggles-title {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
+    .layer-row input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; transition: transform .15s; }
+    .layer-row input:checked { background: var(--accent); }
+    .layer-row input:checked::after { transform: translateX(13px); }
+    .layer-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .view-switch { position: absolute; top: 12px; left: 56px; z-index: 1100; display: flex; padding: 3px; gap: 2px;
+      background: rgba(255, 253, 249, 0.97); border: 1px solid var(--rule-strong); border-radius: 8px; box-shadow: var(--shadow); }
+    .view-switch button { border: 0; background: none; cursor: pointer; border-radius: 6px; padding: 5px 11px; font-family: var(--sans); font-size: 12.5px; font-weight: 700; color: var(--ink-muted); }
+    .view-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+    .school-cluster { display: flex; align-items: center; justify-content: center; border-radius: 50%;
+      background: #7c2d12; color: #fff; font-family: var(--sans); font-weight: 700; font-size: 12.5px;
+      border: 2px solid #fff; box-shadow: 0 0 0 5px rgba(124, 45, 18, 0.22), 0 2px 6px rgba(0,0,0,0.2); }
 
     .try-list { display: flex; flex-direction: column; gap: 6.5px; margin-top: 8px; }
     .try-btn {
@@ -406,35 +422,45 @@
 
         <!-- Always-accessible Community Discovery & Historical Layers -->
         <div class="context-toggles">
-          <div class="context-toggles-title">Discover Black Communities &amp; Context Layers</div>
-          <label class="check-row">
-            <input type="checkbox" id="lyrClusters" />
-            <span><strong style="color:#92400e;">[◯] Community Finder Zones</strong> (141 Multi-Site Clusters + 509 Single Beacons)</span>
-          </label>
-          <label class="check-row">
-            <input type="checkbox" id="lyrAASurvey" />
-            <span><strong style="color:#b45309;">[◆] NC HPO Black Churches, Neighborhoods &amp; Cemeteries (455)</strong></span>
-          </label>
-          <label class="check-row">
-            <input type="checkbox" id="lyrEducators" />
-            <span><strong style="color:#1e3a8a;">[E] Black Educator &amp; School Markers (38)</strong> (NC Highway Markers)</span>
-          </label>
-          <label class="check-row">
-            <input type="checkbox" id="lyrChurches" />
-            <span><strong style="color:#6b21a8;">[✝] Historic Black Church Markers (16)</strong> (NC Highway Markers)</span>
-          </label>
-          <label class="check-row">
-            <input type="checkbox" id="lyrStories" />
-            <span><strong>[★] 12 Curated Neighborhood Stories</strong> (Urban &amp; Rural spotlights)</span>
-          </label>
-          <label class="check-row">
-            <input type="checkbox" id="lyrHOLC" />
-            <span><strong>1930s HOLC Redlining Zones</strong> (5 NC cities — Grade D = Redlined)</span>
-          </label>
-          <label class="check-row">
-            <input type="checkbox" id="lyrGreenBook" />
-            <span><strong>NC Green Book Sites (349)</strong> (Jim Crow Black businesses &amp; homes)</span>
-          </label>
+          <div class="context-toggles-title">Context layers</div>
+          <div class="context-toggles-hint">Add Black community history around the schools.</div>
+          <div class="layer-list">
+            <label class="layer-row">
+              <span class="layer-key ring" style="--k:#b45309"></span>
+              <span class="layer-text"><strong>Community zones</strong><span>141 clusters and 509 single sites</span></span>
+              <input type="checkbox" id="lyrClusters" />
+            </label>
+            <label class="layer-row">
+              <span class="layer-key diamond" style="--k:#9333ea"></span>
+              <span class="layer-text"><strong>Churches, neighborhoods, cemeteries</strong><span>455 sites surveyed by NC HPO</span></span>
+              <input type="checkbox" id="lyrAASurvey" />
+            </label>
+            <label class="layer-row">
+              <span class="layer-key square" style="--k:#1e3a8a"></span>
+              <span class="layer-text"><strong>Educator and school markers</strong><span>38 NC highway markers</span></span>
+              <input type="checkbox" id="lyrEducators" />
+            </label>
+            <label class="layer-row">
+              <span class="layer-key " style="--k:#6b21a8"></span>
+              <span class="layer-text"><strong>Black church markers</strong><span>16 NC highway markers</span></span>
+              <input type="checkbox" id="lyrChurches" />
+            </label>
+            <label class="layer-row">
+              <span class="layer-key square" style="--k:#1f1d1a"></span>
+              <span class="layer-text"><strong>Neighborhood stories</strong><span>12 urban and rural spotlights</span></span>
+              <input type="checkbox" id="lyrStories" />
+            </label>
+            <label class="layer-row">
+              <span class="layer-key square" style="--k:#c53030"></span>
+              <span class="layer-text"><strong>1930s redlining zones</strong><span>HOLC maps of 5 cities</span></span>
+              <input type="checkbox" id="lyrHOLC" />
+            </label>
+            <label class="layer-row">
+              <span class="layer-key " style="--k:#0f766e"></span>
+              <span class="layer-text"><strong>Green Book sites</strong><span>349 businesses and homes</span></span>
+              <input type="checkbox" id="lyrGreenBook" />
+            </label>
+          </div>
         </div>
 
         <!-- START HERE TAB -->
@@ -578,6 +604,10 @@
 
     <section class="map-stage" aria-label="Interactive North Carolina Rosenwald Schools map">
       <div id="map"></div>
+      <div class="view-switch" role="group" aria-label="School display">
+        <button type="button" id="viewClusters" aria-pressed="true">Clusters</button>
+        <button type="button" id="viewDots" aria-pressed="false">Every school</button>
+      </div>
       <div class="basemap-menu-wrap" id="basemapWrap">
         <button class="basemap-trigger" id="basemapTrigger" type="button" aria-expanded="false" aria-haspopup="true">
           <span>Map Tiles:</span>
@@ -631,6 +661,7 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script>
     const fmtUSD = n => '$' + Number(n || 0).toLocaleString('en-US');
 
@@ -760,7 +791,29 @@
     let educatorLayer = L.layerGroup();
     let churchLayer = L.layerGroup();
     let storiesLayer = L.layerGroup();
-    let markerGroup = L.layerGroup().addTo(map);
+    function makeSchoolGroup(clustered) {
+      if (!clustered) return L.layerGroup();
+      return L.markerClusterGroup({
+        maxClusterRadius: 46,
+        showCoverageOnHover: false,
+        iconCreateFunction: cluster => {
+          const n = cluster.getChildCount();
+          const size = n < 10 ? 30 : n < 50 ? 36 : 44;
+          return L.divIcon({ html: String(n), className: 'school-cluster', iconSize: [size, size] });
+        }
+      });
+    }
+    let markerGroup = makeSchoolGroup(true).addTo(map);
+
+    function setSchoolView(clustered) {
+      map.removeLayer(markerGroup);
+      markerGroup = makeSchoolGroup(clustered).addTo(map);
+      document.getElementById('viewClusters').setAttribute('aria-pressed', String(clustered));
+      document.getElementById('viewDots').setAttribute('aria-pressed', String(!clustered));
+      renderSchools();
+    }
+    document.getElementById('viewClusters').addEventListener('click', () => setSchoolView(true));
+    document.getElementById('viewDots').addEventListener('click', () => setSchoolView(false));
 
     let markersById = {};
     let clusterCirclesById = {};
@@ -1633,8 +1686,10 @@
         const sid = decodeURIComponent(hash.slice(7));
         const sc = schoolsById[sid];
         if (sc) {
-          map.setView([sc.lat, sc.lon], 13);
-          if (markersById[sid]) markersById[sid].openPopup();
+          map.setView([sc.lat, sc.lon], 13, { animate: false });
+          // Open at the location: the dot itself may be inside a cluster
+          L.popup({ maxWidth: 315, autoPanPaddingTopLeft: L.point(20, 68), autoPanPaddingBottomRight: L.point(20, 24) })
+            .setLatLng([sc.lat, sc.lon]).setContent(buildPopup(sc)).openOn(map);
         }
       }
     }

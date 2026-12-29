@@ -13,7 +13,8 @@
       flex: 1;
       display: grid;
       grid-template-columns: 390px 1fr;
-      min-height: calc(100vh - 108px);
+      grid-template-rows: minmax(0, 1fr);
+      min-height: 480px;
       overflow: hidden;
     }
     .map-sidebar {
@@ -157,9 +158,9 @@
       position: relative;
       width: 100%;
       height: 100%;
-      min-height: 520px;
+      min-height: 0;
     }
-    #map { width: 100%; height: 100%; min-height: 520px; background: #e8e4da; }
+    #map { width: 100%; height: 100%; background: #e8e4da; }
 
     .basemap-menu-wrap {
       position: absolute;
@@ -407,19 +408,19 @@
         <div class="context-toggles">
           <div class="context-toggles-title">Discover Black Communities &amp; Context Layers</div>
           <label class="check-row">
-            <input type="checkbox" id="lyrClusters" checked />
+            <input type="checkbox" id="lyrClusters" />
             <span><strong style="color:#92400e;">[◯] Community Finder Zones</strong> (141 Multi-Site Clusters + 509 Single Beacons)</span>
           </label>
           <label class="check-row">
-            <input type="checkbox" id="lyrAASurvey" checked />
+            <input type="checkbox" id="lyrAASurvey" />
             <span><strong style="color:#b45309;">[◆] NC HPO Black Churches, Neighborhoods &amp; Cemeteries (455)</strong></span>
           </label>
           <label class="check-row">
-            <input type="checkbox" id="lyrEducators" checked />
+            <input type="checkbox" id="lyrEducators" />
             <span><strong style="color:#1e3a8a;">[E] Black Educator &amp; School Markers (38)</strong> (NC Highway Markers)</span>
           </label>
           <label class="check-row">
-            <input type="checkbox" id="lyrChurches" checked />
+            <input type="checkbox" id="lyrChurches" />
             <span><strong style="color:#6b21a8;">[✝] Historic Black Church Markers (16)</strong> (NC Highway Markers)</span>
           </label>
           <label class="check-row">
@@ -482,7 +483,7 @@
                 <span class="try-pill">Urban</span>
               </button>
               <button class="try-btn" id="presetReset" type="button">
-                <span><strong>Reset Statewide View</strong><br/><span style="color:var(--ink-muted);">Show all 818 schools + Community Finder layers</span></span>
+                <span><strong>Reset Statewide View</strong><br/><span style="color:var(--ink-muted);">Show all 818 Rosenwald schools only</span></span>
                 <span class="try-pill">Reset</span>
               </button>
             </div>
@@ -633,7 +634,18 @@
   <script>
     const fmtUSD = n => '$' + Number(n || 0).toLocaleString('en-US');
 
-    const map = L.map('map', { center: [35.55, -79.35], zoom: 7, preferCanvas: true });
+    const NC_BOUNDS = L.latLngBounds([33.84, -84.32], [36.59, -75.46]);
+    const map = L.map('map', { preferCanvas: true, zoomSnap: 0.25, maxBoundsViscosity: 0.8 });
+
+    // Center the whole state in the space above the map key
+    function showState() {
+      const keyHeight = document.getElementById('mapLegend').offsetHeight + 24;
+      const roomBelow = Math.min(keyHeight, map.getSize().y * 0.45);
+      map.fitBounds(NC_BOUNDS, { paddingTopLeft: [12, 12], paddingBottomRight: [12, roomBelow], animate: false });
+    }
+    map.fitBounds(NC_BOUNDS);
+    map.setMaxBounds(NC_BOUNDS.pad(0.6));
+    map.setMinZoom(map.getBoundsZoom(NC_BOUNDS) - 0.5);
 
     const basemaps = {
       streets: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
@@ -1382,24 +1394,28 @@
       els.onlyChurchSchools.checked = false;
       els.onlyBlackBeat.checked = false;
       els.onlyPhotos.checked = false;
-      els.lyrClusters.checked = true;
-      els.lyrAASurvey.checked = true;
-      els.lyrEducators.checked = true;
-      els.lyrChurches.checked = true;
+      els.lyrClusters.checked = false;
+      els.lyrAASurvey.checked = false;
+      els.lyrEducators.checked = false;
+      els.lyrChurches.checked = false;
       els.lyrStories.checked = false;
       els.lyrHOLC.checked = false;
       els.lyrGreenBook.checked = false;
       renderCounties();
       renderSchools();
       syncContextLayers();
-      if (!skipView) map.setView([35.55, -79.35], 7);
+      if (!skipView) showState();
     }
 
-    function zoomToCounty(cname) {
+    function zoomToCounty(cname, withCommunities = false) {
       resetFilters(true);
       els.county.value = cname;
       els.clusterMode.value = 'both_all';
       els.choropleth.value = 'none';
+      if (withCommunities) {
+        els.lyrClusters.checked = true;
+        els.lyrAASurvey.checked = true;
+      }
       renderCounties();
       renderSchools();
       syncContextLayers();
@@ -1444,8 +1460,8 @@
     }
 
     // Preset buttons
-    document.getElementById('presetWilkes').addEventListener('click', () => zoomToCounty('Wilkes'));
-    document.getElementById('presetBurke').addEventListener('click', () => zoomToCounty('Burke'));
+    document.getElementById('presetWilkes').addEventListener('click', () => zoomToCounty('Wilkes', true));
+    document.getElementById('presetBurke').addEventListener('click', () => zoomToCounty('Burke', true));
     document.getElementById('presetBlueRidge').addEventListener('click', () => {
       resetFilters();
       els.clusterMode.value = 'both_all';
@@ -1467,7 +1483,7 @@
       renderCounties();
       renderSchools();
       syncContextLayers();
-      map.setView([35.55, -79.5], 7);
+      showState();
     });
     document.getElementById('presetSingleBeacons').addEventListener('click', () => {
       resetFilters();
@@ -1479,7 +1495,7 @@
       renderCounties();
       renderSchools();
       syncContextLayers();
-      map.setView([35.65, -80.2], 7);
+      showState();
     });
     document.getElementById('presetSacrifice').addEventListener('click', () => {
       resetFilters();
@@ -1491,7 +1507,7 @@
       renderCounties();
       renderSchools();
       syncContextLayers();
-      map.setView([35.55, -79.35], 7);
+      showState();
     });
     document.getElementById('presetChurchSchools').addEventListener('click', () => {
       resetFilters();
@@ -1505,7 +1521,7 @@
       renderCounties();
       renderSchools();
       syncContextLayers();
-      map.setView([35.55, -79.35], 7);
+      showState();
     });
     document.getElementById('presetDurhamHOLC').addEventListener('click', () => {
       resetFilters();
@@ -1520,8 +1536,8 @@
       syncContextLayers();
       map.setView([36.002, -78.918], 13);
     });
-    document.getElementById('presetReset').addEventListener('click', resetFilters);
-    document.getElementById('clearFiltersBtn').addEventListener('click', resetFilters);
+    document.getElementById('presetReset').addEventListener('click', () => resetFilters());
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => resetFilters());
 
     // Filter listeners
     ['search', 'county', 'colorMode', 'status', 'struct', 'size', 'includeApprox', 'onlySacrifice', 'onlyChurchSchools', 'onlyBlackBeat', 'onlyPhotos'].forEach(k => {
@@ -1533,6 +1549,23 @@
     ['lyrClusters', 'lyrAASurvey', 'lyrEducators', 'lyrChurches', 'lyrStories', 'lyrHOLC', 'lyrGreenBook'].forEach(k => {
       els[k].addEventListener('change', syncContextLayers);
     });
+
+    function maskOutsideState() {
+      const world = [[-89, -179], [-89, 179], [89, 179], [89, -179]];
+      const holes = [];
+      countyGeoJSON.features.forEach(f => {
+        const g = f.geometry;
+        const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+        polys.forEach(poly => holes.push(poly[0].map(([lon, lat]) => [lat, lon])));
+      });
+      // SVG in its own pane below the data, so it never blocks marker clicks
+      map.createPane('mask').style.zIndex = 250;
+      map.getPane('mask').style.pointerEvents = 'none';
+      L.polygon([world, ...holes], {
+        pane: 'mask', renderer: L.svg({ pane: 'mask' }), interactive: false,
+        stroke: false, fillColor: '#f4f1ea', fillOpacity: 0.82
+      }).addTo(map);
+    }
 
     async function initMap() {
       const [dataRes, geoRes, holcRes, gbRes, bmRes, aaRes, clRes, nbRes] = await Promise.all([
@@ -1567,9 +1600,11 @@
         els.county.appendChild(opt);
       });
 
+      maskOutsideState();
       renderCounties();
       renderSchools();
       syncContextLayers();
+      showState();
 
       const hash = window.location.hash.replace(/^#/, '');
       if (hash === 'view=sacrifice') {

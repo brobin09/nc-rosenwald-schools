@@ -98,6 +98,9 @@
     .layer-row input:checked::after { transform: translateX(13px); }
     .layer-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+    .back-state { position: absolute; top: 58px; left: 56px; z-index: 1100; cursor: pointer; border: 1px solid var(--accent);
+      background: var(--accent); color: #fff; border-radius: 8px; padding: 8px 13px; font-family: var(--sans); font-size: 12.5px; font-weight: 700; box-shadow: var(--shadow); }
+    .back-state[hidden] { display: none; }
     .view-switch { position: absolute; top: 12px; left: 56px; z-index: 1100; display: flex; padding: 3px; gap: 2px;
       background: rgba(255, 253, 249, 0.97); border: 1px solid var(--rule-strong); border-radius: 8px; box-shadow: var(--shadow); }
     .view-switch button { border: 0; background: none; cursor: pointer; border-radius: 6px; padding: 5px 11px; font-family: var(--sans); font-size: 12.5px; font-weight: 700; color: var(--ink-muted); }
@@ -604,6 +607,7 @@
 
     <section class="map-stage" aria-label="Interactive North Carolina Rosenwald Schools map">
       <div id="map"></div>
+      <button type="button" class="back-state" id="backToState" hidden>← All of North Carolina</button>
       <div class="view-switch" role="group" aria-label="School display">
         <button type="button" id="viewClusters" aria-pressed="true">Clusters</button>
         <button type="button" id="viewDots" aria-pressed="false">Every school</button>
@@ -990,11 +994,13 @@
           );
           layer.on('click', () => {
             if (p.count > 0) {
+              layer.closeTooltip();
               els.county.value = p.county;
               renderSchools();
               renderCounties();
               renderClusters();
               map.fitBounds(layer.getBounds().pad(0.18));
+              updateBackButton();
             }
           });
         }
@@ -1620,6 +1626,27 @@
       }).addTo(map);
     }
 
+    // A way back whenever a county is picked or the map is zoomed in
+    const backBtn = document.getElementById('backToState');
+    let stateZoom = null;
+    function updateBackButton() {
+      backBtn.hidden = !(els.county.value || (stateZoom !== null && map.getZoom() > stateZoom + 0.5));
+    }
+    function backToState() {
+      map.closePopup();
+      els.county.value = '';
+      history.replaceState(null, '', location.pathname + location.search);
+      renderCounties();
+      renderSchools();
+      renderClusters();
+      showState();
+      updateBackButton();
+    }
+    backBtn.addEventListener('click', backToState);
+    map.on('zoomend moveend', updateBackButton);
+    els.county.addEventListener('change', () => { if (!els.county.value) backToState(); else updateBackButton(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !backBtn.hidden) backToState(); });
+
     async function initMap() {
       const [dataRes, geoRes, holcRes, gbRes, bmRes, aaRes, clRes, nbRes] = await Promise.all([
         fetch('data/nc_rosenwald_schools.json'),
@@ -1658,6 +1685,7 @@
       renderSchools();
       syncContextLayers();
       showState();
+      stateZoom = map.getZoom();
 
       const hash = window.location.hash.replace(/^#/, '');
       if (hash === 'view=sacrifice') {
